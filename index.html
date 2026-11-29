@@ -281,13 +281,17 @@ function avgTransfer(transfers, n = 3) {
   const last = Object.keys(byMonth).sort().slice(-n);
   return last.length ? Math.round(last.reduce((a, m) => a + byMonth[m], 0) / last.length) : 0;
 }
-// Ce que tu peux te verser ce mois-ci : le net du mois précédent (encaissé − URSSAF − impôt, TVA exclue).
-// Sans encaissement le mois précédent, on propose ta moyenne récente.
-function suggestedTransfer(incomes, transfers, month) {
-  const prev = addMonths(month, -1), net = sumSplits(incomes.filter(i => i.date.startsWith(prev))).net;
-  if (net > 0) return { amount: net, why: `Ce que tu as gagné en ${monthLabel(prev)} : encaissé moins URSSAF et impôt, TVA exclue` };
-  const avg = avgTransfer(transfers);
-  return avg ? { amount: avg, why: `Rien encaissé en ${monthLabel(prev)} : ta moyenne des derniers virements` } : { amount: 0, why: `Rien encaissé en ${monthLabel(prev)}` };
+// Ce qu'un mois te laisse : ses encaissements moins TVA, URSSAF et impôt.
+const monthNet = (incomes, month) => sumSplits(incomes.filter(i => i.date.startsWith(month))).net;
+// Montant conseillé pour une enveloppe : ce qu'il faut chaque mois pour atteindre l'objectif à la date prévue,
+// sinon le versement prévu. Rien si l'objectif est déjà atteint.
+function advisedFor(env, month) {
+  const g = goalView(env, envValue(env), month);
+  if (g.status === 'atteint') return { amount: 0, note: 'Objectif atteint' };
+  // Arrondi à l'euro supérieur : un montant rond, qui garde l'objectif tenu.
+  if (g.needed) { const n = Math.ceil(g.needed / 100) * 100; return { amount: n, note: `Objectif ${eur0(env.target)} en ${monthLabel(env.targetDate)} · il manque ${eur0(env.target - envValue(env))} · <b>${eur0(n)}/mois</b> pour y arriver` }; }
+  if (env.target) return { amount: env.monthlyPlan, note: `Objectif ${eur0(env.target)}, sans date · prévu ${eur0(env.monthlyPlan)}/mois` };
+  return { amount: env.monthlyPlan, note: `Sans objectif · prévu ${eur0(env.monthlyPlan)}/mois` };
 }
 const bufferHint = (buf, avg) => avg ? `${buf.monthsCovered.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} mois d'avance, à ${eur0(avg)} par mois` : 'Aucun virement vers ton compte perso enregistré';
 const signed = m => m.type === 'retrait' ? -m.amount : m.amount;
@@ -335,7 +339,7 @@ const totalSavings = () => db.envelopes.reduce((a, e) => a + envValue(e), 0);
 
 // ---------- Rendu ----------
 const PAGES = [['dashboard', '🏠', 'Tableau de bord'], ['enveloppes', '🗂️', 'Enveloppes'], ['revenus', '🧾', 'Revenus'], ['mois', '🗓️', 'Ce mois-ci'], ['pea', '📈', 'PEA'], ['projections', '🔭', 'Projections'], ['reglages', '⚙️', 'Réglages']];
-const ui = { year: new Date().getFullYear(), open: null };
+const ui = { year: new Date().getFullYear(), open: null, mois: null };
 const page = () => { const p = location.hash.slice(1); return PAGES.some(x => x[0] === p) ? p : 'dashboard'; };
 // « Comme le système » laisse décider le navigateur (ou claude.ai) ; un choix explicite pose data-theme.
 function applyTheme() {
@@ -442,19 +446,31 @@ VIEWS.revenus = () => {
 };
 
 VIEWS.mois = () => {
-  const k = nowMonth(), envs = activeEnvs(), done = db.movements.filter(m => m.ritual === k), paidThisMonth = db.salaries.filter(x => x.month === k).reduce((a, x) => a + x.amount, 0);
-  let h = head('Ce mois-ci', `Ce que tu te verses en ${monthLabel(k)}, et comment tu le répartis`);
+  const now = nowMonth(), k = ui.mois || now, envs = activeEnvs(), done = db.movements.filter(m => m.ritual === k);
+  const list = db.incomes.filter(i => i.date.startsWith(k)), t = sumSplits(list), recorded = db.salaries.filter(x => x.month === k).reduce((a, x) => a + x.amount, 0);
+  let h = head('Ce mois-ci', 'Tes encaissements du mois, ce que tu dois, et où tu ranges le reste', `<div class="row"><button class="ghost" data-act="moisPrev" aria-label="Mois précédent">‹</button><b style="min-width:130px;text-align:center">${monthLabel(k).replace(/^./, c => c.toUpperCase())}</b><button class="ghost" data-act="moisNext" aria-label="Mois suivant" ${k >= now ? 'disabled' : ''}>›</button></div>`);
+  // 1. Encaissé
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>1. Encaissé en ${monthLabel(k)}</h2><p>${list.length ? `${list.length} encaissement${list.length > 1 ? 's' : ''}` : 'Rien de saisi pour ce mois'}</p></div><button ${list.length ? '' : 'class="primary"'} data-act="incomeNewMonth">+ Encaissement</button></div>
+    ${list.map(i => `<div class="list-row"><div>${esc(i.client) || 'Encaissement'}<div class="muted">${frDate(i.date)}</div></div><div class="row"><b class="num">${eur(splitIncome(i).ttc)}</b><button class="ghost" data-act="incomeEdit" data-id="${i.id}">Modifier</button></div></div>`).join('')}</div>`;
+  if (!list.length) return h + empty('Ajoute ce que tu as encaissé ce mois-ci : l\'outil calculera ce que tu dois et ce qu\'il te reste à répartir.');
+  // 2. Ce que tu dois
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>2. Ce que tu dois mettre de côté</h2><p>Sur le compte pro, jusqu'aux déclarations</p></div></div>
+    <div class="list-row"><span>Encaissé TTC</span><b class="num">${eur(t.ttc)}</b></div>
+    ${t.tva ? `<div class="list-row"><span>TVA à reverser</span><b class="num">− ${eur(t.tva)}</b></div>` : ''}
+    <div class="list-row"><span>URSSAF <span class="muted">(sur ${eur0(t.ht)} HT à déclarer)</span></span><b class="num">− ${eur(t.urssaf)}</b></div>
+    <div class="list-row"><span>Impôt sur le revenu <span class="muted">(provision)</span></span><b class="num">− ${eur(t.impot)}</b></div>
+    <div class="list-row"><b>Il te reste</b><b class="num good" style="font-size:20px">${eur(t.net)}</b></div></div>`;
+  // 3. Répartition
   if (done.length) {
     const sum = done.reduce((a, m) => a + m.amount, 0);
-    return h + `<div class="banner good">✓ Versements de ${monthLabel(k)} validés : ${eur(sum)} répartis${paidThisMonth ? `, sur ${eur(paidThisMonth)} versés sur ton compte perso` : ''}.</div><div class="card">${done.map(m => { const e = db.envelopes.find(x => x.id === m.envelopeId); return `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e?.color ?? '#999'}22">${esc(e?.emoji ?? '•')}</span>${esc(e?.name ?? 'Enveloppe supprimée')}</div><b class="num">${eur(m.amount)}</b></div>`; }).join('')}<div class="actions"><button class="danger" data-act="ritualUndo">Annuler la validation</button></div></div>`;
+    return h + `<div class="banner good">✓ ${monthLabel(k).replace(/^./, c => c.toUpperCase())} validé : ${eur(sum)} rangés dans tes enveloppes, ${eur(t.net - sum)} pour ta vie courante.</div><div class="card">${done.map(m => { const e = db.envelopes.find(x => x.id === m.envelopeId); return `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e?.color ?? '#999'}22">${esc(e?.emoji ?? '•')}</span>${esc(e?.name ?? 'Enveloppe supprimée')}</div><b class="num">${eur(m.amount)}</b></div>`; }).join('')}<div class="actions"><button class="danger" data-act="ritualUndo">Annuler la validation</button></div></div>`;
   }
-  const sug = suggestedTransfer(db.incomes, db.salaries, k), start = paidThisMonth || sug.amount;
-  const planned = envs.reduce((a, e) => a + e.monthlyPlan, 0), living = start - planned;
-  h += `<form id="ritual" class="card"><div class="list-row"><div class="env-head"><span class="emoji" style="background:var(--muted)">💶</span><div><b>Je me verse ce mois-ci</b><div class="muted">${paidThisMonth ? `Déjà enregistré : ${eur(paidThisMonth)}` : esc(sug.why)}</div></div></div><input name="transfer" id="transfer" inputmode="decimal" aria-label="Montant que je me verse" value="${toInput(start)}" style="width:150px;text-align:right;font-weight:600" data-plan-total></div>
-    <div class="list-row"><div class="env-head"><span class="emoji" style="background:var(--muted)">🛒</span><div><b>Vie courante</b><div class="muted">Ce qui reste une fois les enveloppes remplies</div></div></div><b class="num ${living < 0 ? 'bad' : ''}" id="living" style="font-size:18px">${eur(living)}</b></div>
-    ${envs.length ? envs.map(e => `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e.color}22">${esc(e.emoji)}</span><div><b>${esc(e.name)}</b><div class="muted">${ACCOUNTS[e.account]} · prévu ${eur(e.monthlyPlan)}</div></div></div><input name="env_${e.id}" inputmode="decimal" aria-label="Versement ${esc(e.name)}" value="${toInput(e.monthlyPlan)}" style="width:130px;text-align:right" data-plan></div>`).join('') : `<div class="list-row"><span class="muted">Aucune enveloppe : <a href="#enveloppes">crée-en une</a> pour répartir ton argent.</span></div>`}
-    ${paidThisMonth ? '' : `<div class="list-row"><label class="row" style="font-size:14px"><input type="checkbox" name="record" checked> Enregistrer ce montant comme viré de mon compte pro vers mon compte perso</label></div>`}
-    <div class="actions"><button class="primary">Valider le mois</button></div></form>`;
+  const rows = envs.map(e => ({ e, ...advisedFor(e, k) })), planned = rows.reduce((a, r) => a + r.amount, 0);
+  h += `<form id="ritual" class="card" data-total="${t.net}"><div class="card-head"><div><h2>3. Où je range mes ${eur0(t.net)}</h2><p>Montants conseillés d'après tes objectifs. Change-les librement.</p></div></div>
+    ${rows.length ? rows.map(({ e, amount, note }) => `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e.color}22">${esc(e.emoji)}</span><div><b>${esc(e.name)}</b><div class="muted">${note}</div></div></div><input name="env_${e.id}" inputmode="decimal" aria-label="Montant pour ${esc(e.name)}" value="${toInput(amount)}" style="width:130px;text-align:right" data-plan></div>`).join('') : `<div class="list-row"><span class="muted">Aucune enveloppe : <a href="#enveloppes">crée-en une</a>, avec un objectif et une date si tu veux un montant conseillé.</span></div>`}
+    <div class="list-row"><div class="env-head"><span class="emoji" style="background:var(--muted)">🛒</span><div><b>Reste pour ta vie courante</b><div class="muted">Ce qui ne va dans aucune enveloppe</div></div></div><b class="num ${t.net - planned < 0 ? 'bad' : ''}" id="living" style="font-size:18px">${eur(t.net - planned)}</b></div>
+    ${recorded ? '' : `<div class="list-row"><label class="row" style="font-size:14px"><input type="checkbox" name="record" checked> Enregistrer ${eur(t.net)} comme viré de mon compte pro vers mon compte perso</label></div>`}
+    <div class="actions"><button class="primary">Valider ${monthLabel(k)}</button></div></form>`;
   return h;
 };
 
@@ -552,10 +568,10 @@ function moveDialog(env, m) {
     return true;
   }, m ? `<button type="button" class="danger" data-act="moveDel" data-id="${m.id}" style="margin-right:auto">Supprimer</button>` : '');
 }
-function incomeDialog(i) {
+function incomeDialog(i, defaultDate) {
   const rate = i ? i.tvaRate : db.settings.tvaRate;
   openDialog(i ? 'Modifier l\'encaissement' : 'Nouvel encaissement', `<div class="form">
-    <label class="f">Date d'encaissement<input name="date" type="date" value="${i?.date ?? today()}" required></label>
+    <label class="f">Date d'encaissement<input name="date" type="date" value="${i?.date ?? defaultDate ?? today()}" required></label>
     <label class="f">Montant reçu TTC (€)<input name="amount" inputmode="decimal" value="${i ? toInput(splitIncome(i).ttc) : ''}" required placeholder="7 920,00" autofocus data-ttc="${rate}"><span class="hint" id="htHint">${i ? `soit ${eur(splitIncome(i).ht)} HT` : rate ? `TVA ${pct(rate)} déduite automatiquement` : 'Franchise de TVA : TTC = HT'}</span></label>
     <label class="f full">Client<input name="client" value="${esc(i?.client)}"></label></div>
     <p class="muted">${i ? `Taux conservés : TVA ${pct(i.tvaRate)}, URSSAF ${pct(i.urssafRate)}, impôt ${pct(i.taxRate)}.` : `Taux appliqués : TVA ${pct(db.settings.tvaRate)}, URSSAF ${pct(db.settings.urssafRate)}, impôt ${pct(db.settings.taxRate)}.`}</p>`, v => {
@@ -581,7 +597,7 @@ function payDialog(p) {
   }, p ? `<button type="button" class="danger" data-act="payDel" data-id="${p.id}" style="margin-right:auto">Supprimer</button>` : '');
 }
 function salDialog(p) {
-  openDialog(p ? 'Modifier le virement' : 'Virement vers mon compte perso', `<div class="form"><label class="f">Mois<input name="month" type="month" value="${p?.month ?? nowMonth()}"></label><label class="f">Montant (€)<input name="amount" inputmode="decimal" value="${toInput(p?.amount ?? suggestedTransfer(db.incomes, db.salaries, nowMonth()).amount)}"></label></div>`, v => {
+  openDialog(p ? 'Modifier le virement' : 'Virement vers mon compte perso', `<div class="form"><label class="f">Mois<input name="month" type="month" value="${p?.month ?? nowMonth()}"></label><label class="f">Montant (€)<input name="amount" inputmode="decimal" value="${toInput(p?.amount ?? monthNet(db.incomes, nowMonth()))}"></label></div>`, v => {
     const amount = money(v.amount, { required: true, min: 1 });
     if (amount == null || !v.month) return fail('Indique un mois et un montant positif.');
     if (p) Object.assign(p, { month: v.month, amount }); else db.salaries.push({ id: uid(), month: v.month, amount });
@@ -684,6 +700,9 @@ const actions = {
   moveDel: async t => { if (await ask('Supprimer ce mouvement ?', 'Supprimer')) { db.movements = db.movements.filter(m => m.id !== t.dataset.id); closeDialog(); commit('Mouvement supprimé.'); } },
   toggleHist: t => { ui.open = ui.open === t.dataset.id ? null : t.dataset.id; render(); },
   incomeNew: () => incomeDialog(null),
+  incomeNewMonth: () => { const k = ui.mois || nowMonth(); incomeDialog(null, k === nowMonth() ? today() : `${k}-01`); },
+  moisPrev: () => { ui.mois = addMonths(ui.mois || nowMonth(), -1); render(); },
+  moisNext: () => { const n = addMonths(ui.mois || nowMonth(), 1); ui.mois = n >= nowMonth() ? null : n; render(); },
   incomeEdit: t => incomeDialog(byId(db.incomes, t.dataset.id)),
   incomeDel: async t => { if (await ask('Supprimer cet encaissement ?', 'Supprimer')) { db.incomes = db.incomes.filter(i => i.id !== t.dataset.id); closeDialog(); commit('Encaissement supprimé.'); } },
   payNew: () => payDialog(null),
@@ -693,7 +712,7 @@ const actions = {
   salEdit: t => salDialog(byId(db.salaries, t.dataset.id)),
   salDel: async t => { if (await ask('Supprimer ce virement ?', 'Supprimer')) { db.salaries = db.salaries.filter(p => p.id !== t.dataset.id); closeDialog(); commit('Virement supprimé.'); } },
   yearPrev: () => { ui.year--; render(); }, yearNext: () => { ui.year++; render(); },
-  ritualUndo: async () => { const k = nowMonth(); if (await ask(`Annuler les versements de ${monthLabel(k)} ? Le virement vers ton compte perso reste enregistré.`)) { db.movements = db.movements.filter(m => m.ritual !== k); commit('Validation annulée.'); } },
+  ritualUndo: async () => { const k = ui.mois || nowMonth(); if (await ask(`Annuler les versements de ${monthLabel(k)} ? Le virement vers ton compte perso reste enregistré.`)) { db.movements = db.movements.filter(m => m.ritual !== k); commit('Validation annulée.'); } },
   lineNew: () => lineDialog(null),
   lineEdit: t => lineDialog(byId(db.peaLines, t.dataset.id)),
   lineDel: async t => { if (await ask('Supprimer cette ligne ?', 'Supprimer')) { db.peaLines = db.peaLines.filter(l => l.id !== t.dataset.id); closeDialog(); commit('Ligne supprimée.'); } },
@@ -719,8 +738,8 @@ document.addEventListener('submit', ev => {
     return commit('Réglages enregistrés.');
   }
   if (f.id === 'ritual') {
-    const k = nowMonth(), envs = activeEnvs(), amounts = envs.map(e => [e, money(v['env_' + e.id]) ?? 0]), transfer = money(v.transfer) ?? 0;
-    if (amounts.some(([, a]) => a === undefined) || transfer === undefined) return toast('Un montant est illisible.');
+    const k = ui.mois || nowMonth(), envs = activeEnvs(), amounts = envs.map(e => [e, money(v['env_' + e.id]) ?? 0]), transfer = monthNet(db.incomes, k);
+    if (amounts.some(([, a]) => a === undefined)) return toast('Un montant est illisible.');
     const record = v.record && transfer > 0;
     if (!record && !amounts.some(([, a]) => a > 0)) return toast('Rien à enregistrer : indique un montant.');
     for (const [e, a] of amounts) if (a > 0) db.movements.push({ id: uid(), envelopeId: e.id, date: today(), type: 'versement', amount: a, note: `Versement de ${monthLabel(k)}`, ritual: k });
@@ -740,8 +759,8 @@ document.addEventListener('input', ev => {
     return;
   }
   // Vie courante recalculée en direct pendant qu'on ajuste les versements du mois.
-  if (!ev.target.matches('[data-plan], [data-plan-total]')) return;
-  const sum = [...document.querySelectorAll('[data-plan]')].reduce((a, i) => a + (parseMoney(i.value) || 0), 0), left = (parseMoney($('#transfer')?.value) || 0) - sum, el = $('#living');
+  if (!ev.target.matches('[data-plan]')) return;
+  const sum = [...document.querySelectorAll('[data-plan]')].reduce((a, i) => a + (parseMoney(i.value) || 0), 0), left = +($('#ritual')?.dataset.total || 0) - sum, el = $('#living');
   el.textContent = eur(left); el.classList.toggle('bad', left < 0);
 });
 document.addEventListener('change', ev => {
