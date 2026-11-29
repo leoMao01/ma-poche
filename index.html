@@ -3,463 +3,745 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Ma poche">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
 <title>Ma poche</title>
 <style>
 :root {
   color-scheme: light;
-  --bg: #f4f4f7; --surface: #fff; --surface-2: #eeeef2; --line: #e8e8ed;
-  --text: #0a0a0f; --text-2: #5f5f6b; --accent: #0a0a0f; --accent-ink: #fff; --brand: #4f55f1; --brand-soft: #eceefe; --brand-ink: #2c2f9e;
-  --good-bg: #e4f6ec; --good-ink: #14613a; --bad-bg: #fde8e6; --bad-ink: #a3241f;
+  --bg: #f6f6f4; --card: #fff; --muted: #f1f1ef; --line: #e7e7e4; --border: #dcdcd8;
+  --text: #1c1c1a; --text-2: #6b6b66; --text-3: #9a9a94;
+  --accent: #1c1c1a; --accent-ink: #fff; --focus: #4f7cff;
+  --good: #0f9d6b; --warn: #c27a00; --bad: #d14343; --good-bg: #e6f6ef; --warn-bg: #fdf3e1; --bad-bg: #fdecec;
+  --shadow: 0 1px 2px rgba(20,20,15,.05);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --bg: #111110; --card: #1a1a19; --muted: #232321; --line: #2b2b29; --border: #3a3a37;
+  --text: #ededea; --text-2: #a3a39d; --text-3: #75756f;
+  --accent: #ededea; --accent-ink: #111110; --focus: #7c9dff;
+  --good: #3ccf95; --warn: #f0b547; --bad: #f07474; --good-bg: #16302a; --warn-bg: #33280f; --bad-bg: #3a1a1a;
+  --shadow: none;
+} }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111110; --card: #1a1a19; --muted: #232321; --line: #2b2b29; --border: #3a3a37;
+  --text: #ededea; --text-2: #a3a39d; --text-3: #75756f;
+  --accent: #ededea; --accent-ink: #111110; --focus: #7c9dff;
+  --good: #3ccf95; --warn: #f0b547; --bad: #f07474; --good-bg: #16302a; --warn-bg: #33280f; --bad-bg: #3a1a1a;
+  --shadow: none;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-.wrap { max-width: 860px; margin: 0 auto; padding: 16px 20px 64px; }
-header { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 20px; }
-#gear { width: 40px; height: 40px; padding: 0; flex: none; display: grid; place-items: center; color: var(--text-2); }
-#gear[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
-.tabs { min-width: 0; overflow-x: auto; scrollbar-width: none; display: inline-flex; background: var(--surface-2); border-radius: 99px; padding: 4px; }
-.tabs button { flex: none; background: none; color: var(--text-2); padding: 7px 22px; }
-.tabs button[aria-current="page"] { background: var(--surface); color: var(--text); }
-button { font: inherit; font-weight: 600; border: 0; background: var(--surface-2); color: var(--text); border-radius: 99px; padding: 9px 16px; cursor: pointer; }
-button.primary { background: var(--accent); color: var(--accent-ink); }
-button.link { background: none; padding: 2px 4px; color: var(--text-2); text-decoration: underline; font-size: 13.5px; font-weight: 500; }
-button:focus-visible, input:focus-visible, summary:focus-visible, tr:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.btn { font-weight: 600; background: var(--surface-2); border-radius: 99px; padding: 9px 16px; cursor: pointer; display: inline-block; }
-.card { background: var(--surface); border-radius: 22px; padding: 22px; margin-bottom: 14px; }
-.nav { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; }
-.nav button { width: 38px; height: 38px; padding: 0; background: var(--surface); font-size: 18px; }
-.nav strong { min-width: 170px; text-align: center; font-size: 17px; }
-.label { color: var(--text-2); }
-.big { font-size: 42px; font-weight: 720; letter-spacing: -.03em; line-height: 1.12; font-variant-numeric: tabular-nums; }
-.mid { font-size: 32px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.lines { margin-top: 14px; font-size: 14px; color: var(--text-2); }
-.lines div { display: flex; justify-content: space-between; padding: 3px 0; font-variant-numeric: tabular-nums; }
-.muted { color: var(--text-2); font-size: 13.5px; }
-h2 { font-size: 16px; margin: 0 0 8px; letter-spacing: -.01em; }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-th { color: var(--text-2); font-weight: 500; }
-.n { text-align: right; font-variant-numeric: tabular-nums; }
-tfoot td { font-weight: 680; border-bottom: 0; }
-tbody tr[data-act] { cursor: pointer; }
-tbody tr[data-act]:hover { background: var(--bg); }
-tr.sel { background: var(--brand-soft); }
-.strong { font-weight: 680; }
-form.entry { display: grid; grid-template-columns: 160px 1fr 1.4fr auto; gap: 10px; align-items: end; }
-label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: var(--text-2); }
-select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid transparent; border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
-input { font: inherit; color: var(--text); background: var(--bg); border: 1px solid transparent; border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
-.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
-#fiscal { align-items: start; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.saved div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
-.saved div:first-child { border-top: 0; }
-.saved span { color: var(--text-2); }
-.saved b { font-weight: 620; font-variant-numeric: tabular-nums; text-align: right; }
-.month-card { background: #15151f; color: #fff; }
-.month-card .nav { justify-content: space-between; margin-bottom: 18px; }
-.month-card .nav button { background: rgba(255,255,255,.14); color: #fff; }
-.month-card .label, .month-card .lines, .month-card .muted, .month-card button.link { color: #c9c9d6; }
-.year-title { margin: 24px 0 10px; font-size: 18px; }
-.year-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 14px; }
-.year-head strong { font-size: 17px; }
-.year-head .cashed { margin: 0; }
-.budget-row { display: grid; grid-template-columns: 1fr 130px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
-.dots { display: flex; gap: 6px; margin-top: 10px; }
-.dots i { width: 28px; height: 6px; border-radius: 3px; background: var(--surface-2); }
-.dots i.on { background: var(--brand); }
-.full { grid-column: 1 / -1; }
-label.c { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
-input[type=checkbox] { width: auto; margin-top: 3px; }
-.head-simple h1 { font-size: 22px; margin: 0 0 14px; }
-.month-card .lines .result { color: #fff; font-weight: 650; border-top: 1px solid rgba(255,255,255,.14); margin-top: 4px; padding-top: 8px; }
-.tax-row { display: grid; grid-template-columns: 1fr 120px 80px 16px; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 14px; color: var(--text-2); }
-[hidden] { display: none !important; }
-.short { display: none; }
-dialog { border: 0; border-radius: 22px; padding: 22px; width: min(460px, calc(100vw - 32px)); color: var(--text); }
-dialog::backdrop { background: rgba(10,10,15,.45); }
-dialog h2 { font-size: 19px; margin-bottom: 14px; }
-.entry-modal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
-.entry-modal .wide { grid-column: 1 / -1; }
-.owe { margin-top: 18px; border-radius: 16px; background: var(--bg); padding: 6px 14px; }
-.owe-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.owe-row:first-child { border-top: 0; }
-.owe-txt span { display: block; font-size: 13px; color: var(--text-2); }
-.owe-txt { flex: 1; }
-.num { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--surface-2); color: var(--text-2); flex: none; }
-.nav-title { text-align: center; }
-.nav-title .cashed { margin: 2px 0 0; }
-.cashed { font-size: 13px; color: var(--text-2); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-.month-card .cashed { color: #c9c9d6; }
-.step-main { display: flex; gap: 12px; align-items: flex-start; }
-.step-main .num { margin-top: 3px; background: var(--brand); color: #fff; }
-.owe-row.declare > b { color: var(--brand); }
-.owe-row.declare .owe-txt b::after { content: ' · info'; font-weight: 500; color: var(--text-2); font-size: 12px; }
-.month-card .num { background: rgba(255,255,255,.14); color: #fff; }
-.month-card .step-main .num { background: #fff; color: #15151f; }
-.month-card .owe-row.declare > b { color: #9fb2ff; }
-.month-card .owe { background: rgba(255,255,255,.08); }
-.month-card .owe-txt span { color: #c9c9d6; }
-.month-card .owe-row { border-color: rgba(255,255,255,.14); }
-.add-row { display: flex; justify-content: flex-end; margin-top: 14px; }
-.add-btn { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); font-size: 14px; padding: 7px 14px; }
-.add-btn:hover { background: rgba(255,255,255,.12); }
-.banner { border-radius: 14px; padding: 11px 14px; margin-bottom: 14px; }
-.good { background: var(--good-bg); color: var(--good-ink); }
-.info { background: var(--brand-soft); color: var(--brand-ink); }
-.info button.link { color: inherit; }
-.bad { background: var(--bad-bg); color: var(--bad-ink); }
-.month { display: flex; justify-content: space-between; gap: 10px; font-weight: 650; padding: 16px 0 6px; flex-wrap: wrap; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+aside { position: sticky; top: 0; height: 100vh; background: var(--card); border-right: 1px solid var(--line); padding: 20px 12px; display: flex; flex-direction: column; gap: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-weight: 650; }
+.brand i { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-style: normal; }
+nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--text-2); text-decoration: none; font-weight: 500; font-size: 14px; }
+nav a:hover { background: var(--muted); color: var(--text); }
+nav a[aria-current="page"] { background: var(--muted); color: var(--text); font-weight: 600; }
+nav .ico { width: 20px; text-align: center; }
+main { max-width: 1040px; width: 100%; margin: 0 auto; padding: 40px 36px 80px; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+h1 { font-size: 30px; font-weight: 650; letter-spacing: -.02em; margin: 0; }
+.sub { color: var(--text-2); margin: 4px 0 0; }
+h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.card-head p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+.grid { display: grid; gap: 14px; margin-bottom: 14px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gauto { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.stat .label { color: var(--text-2); font-size: 13px; }
+.stat .value { font-size: 28px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat .hint { color: var(--text-2); font-size: 13px; margin-top: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-2); font-size: 13px; }
+.good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 99px; padding: 2px 9px; font-size: 12px; font-weight: 600; background: var(--muted); color: var(--text-2); white-space: nowrap; }
+.badge.good { background: var(--good-bg); color: var(--good); } .badge.warn { background: var(--warn-bg); color: var(--warn); } .badge.bad { background: var(--bad-bg); color: var(--bad); }
+.bar { height: 8px; border-radius: 4px; background: var(--muted); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 4px; }
+button, .btn { font: inherit; font-size: 14px; font-weight: 550; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 9px; padding: 7px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+button:hover, .btn:hover { background: var(--muted); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary:hover { opacity: .9; }
+button.ghost { border-color: transparent; background: none; color: var(--text-2); padding: 5px 8px; }
+button.ghost:hover { background: var(--muted); color: var(--text); }
+button.danger { color: var(--bad); }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.entry-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-.entry-line .amt { font-weight: 620; font-variant-numeric: tabular-nums; white-space: nowrap; }
-details summary { cursor: pointer; font-weight: 600; }
-details[open] summary { margin-bottom: 14px; }
-@media (max-width: 640px) {
-  .wrap { padding: 12px 16px 56px; }
-  .card { padding: 18px; }
-  .big { font-size: 36px; }
-  form.entry { grid-template-columns: 1fr 1fr; }
-  form.entry .wide { grid-column: 1 / -1; }
-  th.opt, td.opt { display: none; }
-  .long { display: none; }
-  .short { display: inline; }
-  .tabs button { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
-  .tax-row { grid-template-columns: 1fr 88px 58px 14px; }
-  .budget-row { grid-template-columns: 1fr 96px auto; }
+.spread { justify-content: space-between; }
+label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+input, select { font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; width: 100%; min-width: 0; }
+input[type=checkbox] { width: auto; accent-color: var(--accent); }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.form .full { grid-column: 1 / -1; }
+.form.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hint { font-size: 12px; color: var(--text-3); font-weight: 400; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--text-2); font-weight: 500; font-size: 12.5px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot td { font-weight: 600; border-bottom: 0; }
+.scroll { overflow-x: auto; }
+.list-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.list-row:first-child { border-top: 0; }
+.env-head { display: flex; align-items: center; gap: 10px; }
+.emoji { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; flex: none; }
+.big { font-size: 26px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 12px 0 8px; }
+.banner { border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; background: var(--muted); }
+.banner.good { background: var(--good-bg); color: var(--good); } .banner.bad { background: var(--bad-bg); color: var(--bad); } .banner.warn { background: var(--warn-bg); color: var(--warn); }
+.chart { width: 100%; display: block; }
+.chart text { fill: var(--text-3); font-size: 11px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--text-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatches label { cursor: pointer; }
+.swatches input { position: absolute; opacity: 0; pointer-events: none; }
+.swatches i { display: block; width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--border); }
+.swatches input:checked + i { box-shadow: 0 0 0 2px var(--text); }
+.swatches input:focus-visible + i { outline: 2px solid var(--focus); outline-offset: 2px; }
+dialog { border: 0; border-radius: 16px; padding: 22px; width: min(520px, calc(100vw - 24px)); background: var(--card); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(10,10,10,.45); }
+dialog h2 { font-size: 18px; margin-bottom: 16px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+details > summary { cursor: pointer; color: var(--text-2); font-size: 14px; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 50; }
+.mobile-nav { display: none; }
+.mobile-only { display: none; }
+@media (max-width: 860px) {
+  .app { display: block; }
+  aside { display: none; }
+  .mobile-nav { display: flex; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; gap: 2px; overflow-x: auto; scrollbar-width: none; background: var(--card); border-bottom: 1px solid var(--line); padding: 8px; }
+  .mobile-nav a { flex: none; white-space: nowrap; }
+  main { padding: 22px 16px 64px; }
+  h1 { font-size: 24px; }
+  .g2, .g3 { grid-template-columns: 1fr; }
+  .form, .form.g4 { grid-template-columns: 1fr; }
+  .chart text { font-size: 20px; }
+  .stat .value { font-size: 24px; }
+  .hide-sm { display: none; }
+  .mobile-only { display: block; }
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header><div class="tabs" id="tabs"></div><button id="gear" data-act="tab" data-v="params" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
-  <main id="main"></main>
+<div class="app">
+  <aside><div class="brand"><i>€</i>Ma poche <span id="demoBadge"></span></div><nav id="nav" aria-label="Navigation"></nav><p class="muted" data-sync style="margin:auto 10px 0"></p></aside>
+  <div>
+    <nav class="mobile-nav" id="mnav" aria-label="Navigation"></nav>
+    <p class="muted mobile-only" data-sync style="margin:10px 16px 0"></p>
+    <main id="main"></main>
+  </div>
 </div>
-<div id="modal"></div>
+<div id="dlgHost"></div>
+<div id="askHost"></div>
 <script>
-const KEY = 'suivi-facturation-v1';
-// Barème 2026 pour une part (service-public) et taux 2026 (urssaf.fr). Tout est modifiable dans les paramètres.
-const BAREME_2026 = [[11600, 0], [29579, 11], [84577, 30], [181917, 41], [null, 45]];
-const ACTIVITES = {
-  bnc: { label: 'Profession libérale non réglementée (BNC)', urssaf: 25.8, vl: 2.2, abattement: 34 },
-  cipav: { label: 'Profession libérale réglementée, Cipav (BNC)', urssaf: 23.4, vl: 2.2, abattement: 34 },
-  services: { label: 'Prestation de services commerciale (BIC)', urssaf: 21.3, vl: 1.7, abattement: 50 },
-  artisan: { label: 'Prestation de services artisanale (BIC)', urssaf: 21.5, vl: 1.7, abattement: 50 },
-  vente: { label: 'Vente de marchandises (BIC)', urssaf: 12.4, vl: 1, abattement: 71 },
-};
-const DEFAULTS = { configured: false, activite: 'bnc', tvaOn: true, tvaRate: 20, urssafRate: 25.8, vl: false, abattement: 34, bareme: BAREME_2026, decoteSeul: 897, decoteCouple: 1483, parts: 1, autresRevenus: 0, impotPerso: null };
+// ---------- Données ----------
+// Tout est en centimes. Stockage local du navigateur (localStorage), une clé pour les vraies données, une pour la démo.
+const KEYS = { real: 'ma-poche-v2', demo: 'ma-poche-v2-demo', mode: 'ma-poche-v2-mode', legacy: 'suivi-facturation-v1' };
+const DEFAULT_SETTINGS = { urssafRate: 25.8, taxRate: 10.5, tvaRate: 20, salary: 380000, proOpening: 0, tvaThreshold: 4125000, microCap: 8360000, peaOpenedAt: '', theme: 'system' };
+const EMPTY = () => ({ v: 2, settings: { ...DEFAULT_SETTINGS }, incomes: [], salaries: [], provisionPayments: [], envelopes: [], movements: [], peaLines: [] });
+const ACCOUNTS = { livretA: 'Livret A', ldds: 'LDDS', pea: 'PEA', autre: 'Autre' };
+const MOVE_TYPES = { versement: 'Versement', retrait: 'Retrait', interets: 'Intérêts', plusvalue: 'Plus-value' };
+const KINDS = { urssaf: 'URSSAF', tva: 'TVA', impot: 'Impôt' };
+const COLORS = ['#10b981', '#f59e0b', '#6366f1', '#ec4899', '#0ea5e9', '#ef4444', '#8b5cf6', '#14b8a6'];
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-const now = new Date();
-let ui = { tab: 'poche', y: now.getFullYear(), m: now.getMonth() + 1, editId: null, notice: null };
-let db = load();
+const MONTHS_S = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
-// Une seule fois : ramène une ancienne liste de charges à logement, abonnements et assurance, en gardant leurs montants.
-function migrateBudget(d) {
-  if (d.budget && !d.settings.budgetClean) {
-    const find = re => d.budget.find(x => re.test(x.label.toLowerCase()))?.amount || 0;
-    d.budget = [['Logement', /logement|loyer/], ['Abonnements', /abonnement/], ['Assurance', /assurance/]].map(([label, re]) => ({ label, amount: find(re) }));
-  }
-  d.settings.budgetClean = true;
-  return d;
-}
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+};
+const demo = store.get(KEYS.mode) === 'demo';
+const KEY = demo ? KEYS.demo : KEYS.real;
+// Chargé tout en bas du script : la démo a besoin des fonctions définies plus loin.
+let db;
 function load() {
-  try {
-    const d = JSON.parse(localStorage.getItem(KEY));
-    if (d && Array.isArray(d.encs)) return migrateBudget({ ...d, settings: { ...DEFAULTS, ...d.settings } });
-  } catch (e) {}
-  return { encs: [], settings: { ...DEFAULTS } };
+  try { const d = JSON.parse(store.get(KEY)); if (d && d.v === 2) return { ...EMPTY(), ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings } }; } catch (e) {}
+  return demo ? demoData() : EMPTY();
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(db)); }
-  catch (e) { ui.notice = { kind: 'bad', text: "Le navigateur a refusé d'enregistrer. Télécharge une sauvegarde tout de suite." }; }
+  const local = store.set(KEY, JSON.stringify(db));
+  if (cloud.ref) return pushCloud();
+  if (!local) toast("Le navigateur a refusé d'enregistrer. Exporte une sauvegarde.");
 }
+const normalize = d => ({ ...EMPTY(), ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings } });
+
+// ---------- Stockage en ligne (artefact claude.ai) ----------
+// Ouverte comme artefact, la page range les données dans l'espace privé de la personne connectée
+// (data/users/<id>/state) : elles la suivent d'un appareil à l'autre et personne d'autre ne les lit.
+// Ailleurs (fichier ouvert par double-clic), elles restent dans ce navigateur.
+const cloud = { ref: null, state: 'local', writing: false, pending: false };
+async function connectCloud() {
+  if (demo || !window.claude?.use) return;
+  const [cdb, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+  const id = cdb && user ? await user.id() : null;
+  if (!cdb || !id) return;
+  cloud.ref = cdb.doc(`data/users/${id}/state`);
+  setCloud('loading');
+  const timer = setTimeout(() => setCloud('offline'), 10000);
+  let settled = false;
+  cloud.ref.onSnapshot(snap => {
+    // Pendant un enregistrement, l'écran a déjà la version la plus récente.
+    if (snap.metadata.hasPendingWrites || cloud.writing || cloud.pending) return;
+    if (snap.exists) {
+      const d = normalize(JSON.parse(JSON.stringify(snap.data())));
+      if (JSON.stringify(d) !== JSON.stringify(db)) { db = d; store.set(KEY, JSON.stringify(db)); render(); }
+    } else if (!snap.metadata.fromCache && !settled && (db.envelopes.length || db.incomes.length || db.movements.length)) pushCloud();
+    if (!snap.metadata.fromCache) { clearTimeout(timer); settled = true; if (!cloud.writing) setCloud('online'); }
+  }, () => { clearTimeout(timer); setCloud('error'); });
+}
+// Un seul enregistrement à la fois ; les changements faits pendant ce temps partent juste après.
+async function pushCloud() {
+  if (cloud.writing) { cloud.pending = true; return; }
+  cloud.writing = true; setCloud('saving');
+  try { await cloud.ref.set(JSON.parse(JSON.stringify(db))); setCloud('online'); }
+  catch (e) { setCloud('error'); toast(e?.code === 'quota_exceeded' ? "L'espace en ligne est plein : exporte une sauvegarde." : "Enregistrement en ligne impossible pour l'instant. Tes changements restent sur cet appareil."); }
+  cloud.writing = false;
+  if (cloud.pending) { cloud.pending = false; pushCloud(); }
+}
+const SYNC = { local: 'Enregistré sur cet appareil', loading: 'Connexion…', online: '✓ Enregistré en ligne', saving: 'Enregistrement…', offline: 'Hors ligne : copie de cet appareil', error: "Échec de l'enregistrement en ligne" };
+function setCloud(state) {
+  cloud.state = state;
+  const t = demo ? "Mode démo, rien n'est enregistré en ligne" : SYNC[state];
+  for (const el of document.querySelectorAll('[data-sync]')) { el.textContent = t; el.classList.toggle('bad', state === 'error'); }
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ---------- Outils ----------
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const eur = c => (c / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+const fmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+const fmt0 = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const eur = c => fmt.format(c / 100), eur0 = c => fmt0.format(c / 100);
+const pct = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
 const pad = n => String(n).padStart(2, '0');
-const cap = s => s[0].toUpperCase() + s.slice(1);
-const pctTxt = n => n.toFixed(1).replace('.', ',') + ' %';
-const today = () => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => iso(new Date());
+const nowMonth = () => today().slice(0, 7);
+const frDate = s => s ? s.split('-').reverse().join('/') : '';
+const monthLabel = k => `${MONTHS[+k.slice(5, 7) - 1]} ${k.slice(0, 4)}`;
+const monthsBetween = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
+const addMonths = (k, n) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const toInput = c => c == null ? '' : (c / 100).toFixed(2).replace('.', ',');
 function parseMoney(v) {
   let s = String(v ?? '').replace(/[\s  €]/g, '');
+  if (!s) return null;
   const neg = s.startsWith('-'); s = s.replace(/^[-+]/, '');
   const i = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
   if (i >= 0 && s.length - i - 1 <= 2) s = s.slice(0, i).replace(/[.,]/g, '') + '.' + s.slice(i + 1);
   else s = s.replace(/[.,]/g, '');
-  if (!/^\d+(\.\d*)?$|^\.\d+$/.test(s)) return null;
+  if (!/^\d+(\.\d*)?$/.test(s)) return null;
   const c = Math.round(parseFloat(s) * 100);
   return neg ? -c : c;
 }
 const parseNum = v => { const n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : null; };
 
-// Chaque saisie garde ses taux : les changer plus tard ne réécrit pas le passé.
-function calc(e) {
-  const r = e.rates || { tva: db.settings.tvaRate, urssaf: db.settings.urssafRate };
-  const tva = Math.round(e.ttc * r.tva / (100 + r.tva)), ht = e.ttc - tva, urssaf = Math.round(ht * r.urssaf / 100);
-  return { ttc: e.ttc, ht, tva, urssaf, poche: e.ttc - tva - urssaf };
+// ---------- Calculs ----------
+// Un encaissement est saisi en TTC (le montant reçu) : on en déduit le HT, puis URSSAF et impôt sur le HT, avec les taux figés à la saisie.
+// Les anciens encaissements saisis en HT (amountHT) restent pris en charge.
+const htFromTtc = (ttc, rate) => Math.round(ttc / (1 + rate / 100));
+function splitIncome(i) {
+  const ttc = i.amountTTC ?? i.amountHT + Math.round(i.amountHT * i.tvaRate / 100);
+  const ht = i.amountTTC != null ? htFromTtc(ttc, i.tvaRate) : i.amountHT, tva = ttc - ht;
+  const urssaf = Math.round(ht * i.urssafRate / 100), impot = Math.round(ht * i.taxRate / 100);
+  return { ht, tva, ttc, urssaf, impot, net: ht - urssaf - impot };
 }
-function total(list) { const t = { ttc: 0, ht: 0, tva: 0, urssaf: 0, poche: 0 }; for (const e of list) { const c = calc(e); for (const k in t) t[k] += c[k]; } return t; }
-const inMonth = (y, m) => db.encs.filter(e => e.date.startsWith(`${y}-${pad(m)}`));
-const inYear = y => db.encs.filter(e => e.date.startsWith(String(y)));
-
-function incomeTax(rev, parts, couple) {
-  const q = rev / parts; let tax = 0, low = 0;
-  const st = db.settings;
-  for (const [top, r] of st.bareme) { const t = top === null ? Infinity : top; if (q > low) tax += (Math.min(q, t) - low) * r / 100; low = t; }
-  tax *= parts;
-  return Math.max(0, tax - Math.max(0, (couple ? st.decoteCouple : st.decoteSeul) - tax * .4525));
+function sumSplits(list) {
+  const t = { ht: 0, tva: 0, ttc: 0, urssaf: 0, impot: 0, net: 0 };
+  for (const i of list) { const s = splitIncome(i); for (const k in t) t[k] += s[k]; }
+  return t;
 }
-// Une fiche par année. Sans fiche enregistrée, on repart de l'année précédente (sans ses acomptes), sinon des valeurs par défaut.
-const MIN_MONTHS = 3;
-// Du premier au dernier mois saisi. Un mois vide entre les deux (vacances) compte, ceux d'avant ou d'après non.
-function monthSpan(y) {
-  const ms = inYear(y).map(e => +e.date.slice(5, 7));
-  if (!ms.length) return { first: 0, last: 0, count: 0, filled: 0 };
-  const first = Math.min(...ms), last = Math.max(...ms);
-  return { first, last, count: last - first + 1, filled: new Set(ms).size };
-}
-function fiscal(y) {
-  const all = db.fiscal || {}, s = db.settings;
-  if (all[y]) return all[y];
-  const prev = Object.keys(all).filter(k => +k < y).sort().pop();
-  if (prev) return { ...all[prev], acomptes: 0, caHT: null, saved: false };
-  return { couple: s.parts >= 2, parts: s.parts, autres: s.autresRevenus, deductions: 0, reductions: 0, acomptes: 0, taux: s.impotPerso, caHT: null, saved: false };
-}
-// Année en cours : CA projeté à partir du dernier mois saisi. Micro-BNC : 34 % d'abattement, 305 € minimum.
-function taxFor(y) {
-  const f = fiscal(y), ht = total(inYear(y)).ht / 100;
-  const span = monthSpan(y), lastMonth = span.last;
-  // Un CA HT saisi à la main (année passée, sans encaissements dans l'outil) remplace les saisies pour l'impôt.
-  const manual = f.caHT != null, projected = !manual && y === now.getFullYear() && lastMonth > 0 && lastMonth < 12;
-  // Les mois restants suivent la moyenne depuis le premier mois saisi. Les mois d'avant ne sont pas supposés à zéro dans la moyenne.
-  const ca = manual ? f.caHT : Math.max(0, projected ? ht + ht / span.count * (12 - lastMonth) : ht), imposable = Math.max(0, ca - Math.max(ca * db.settings.abattement / 100, 305));
-  const net = rev => Math.max(0, incomeTax(Math.max(0, rev - f.deductions), f.parts, f.couple) - f.reductions);
-  const foyer = net(f.autres + imposable), activite = foyer - net(f.autres), reste = Math.max(0, activite - f.acomptes);
-  const vl = db.settings.vl;
-  return { ca, imposable, foyer, activite, reste: vl ? 0 : reste, acomptes: f.acomptes, rate: vl ? 0 : f.taux !== null ? f.taux : ca > 0 ? reste / ca * 100 : 0, projected, perso: !vl && f.taux !== null, saved: f.saved, vl, manual };
-}
-
-function render() {
-  $('#tabs').innerHTML = [['poche', 'Ma poche'], ['saisie', 'Saisie'], ['fiscal', '<span class="long">Situation fiscale</span><span class="short">Fiscal</span>'], ['budget', 'Budget']].map(([k, v]) => `<button data-act="tab" data-v="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}>${v}</button>`).join('');
-  if (ui.tab === 'params') $('#gear').setAttribute('aria-current', 'page'); else $('#gear').removeAttribute('aria-current');
-  // La fenêtre passe en premier : c'est elle qui affiche une éventuelle erreur de saisie.
-  const modal = ui.add ? viewAdd() : '';
-  $('#main').innerHTML = { poche: viewPoche, saisie: viewSaisie, fiscal: viewFiscal, budget: viewBudget, params: viewParams }[ui.tab]();
-  $('#modal').innerHTML = modal;
-  if (modal) { const d = $('#addDlg'); d.addEventListener('cancel', () => { ui.add = null; setTimeout(render); }); d.showModal(); }
-}
-function notice() { if (!ui.notice) return ''; const n = ui.notice; ui.notice = null; return `<div class="banner ${n.kind}" role="status">${esc(n.text)}</div>`; }
-// Lecture en étapes : pour moi, URSSAF, CA HT à déclarer, TVA, impôts. Les montants mis de côté additionnés font l'encaissé TTC.
-function split(t, rate) {
-  const vl = db.settings.vl, impot = vl ? 0 : Math.max(0, Math.round(t.ht * rate / 100));
-  return { ...t, impot, moi: t.poche - impot, vl };
-}
-function steps(t, size) {
-  const rows = [
-    [`Pour l'URSSAF`, t.vl ? 'Cotisations et impôt, à mettre de côté' : 'Cotisations, à mettre de côté', t.urssaf],
-    [`À déclarer à l'URSSAF`, `Chiffre d'affaires hors TVA`, t.ht, 'declare'],
-    ...(t.tva ? [['Pour la TVA', 'À mettre de côté, reversée aux impôts', t.tva]] : []),
-    ...(t.vl ? [] : [['Pour les impôts', 'Estimation, à mettre de côté', t.impot]]),
-  ];
-  return `<div class="step-main"><span class="num">1</span><div><div class="label">Pour moi</div><div class="${size}">${eur(t.moi)}</div></div></div>
-    <div class="owe">${rows.map(([who, what, a, kind], i) => `<div class="owe-row ${kind || ''}"><span class="num">${i + 2}</span><div class="owe-txt"><b>${who}</b><span>${what}</span></div><b>${eur(a)}</b></div>`).join('')}</div>`;
-}
-// L'année sert de vue d'ensemble : ce qui reste pour moi, plus la TVA et l'impôt, qui se règlent sur l'année.
-function yearSummary(t, y, note) {
-  const rows = [...(t.tva ? [['Pour la TVA', 'À mettre de côté', t.tva]] : []), ...(t.vl ? [] : [['Pour les impôts', 'Estimation, à mettre de côté', t.impot]])];
-  return `<div class="year-head"><strong>Toute l'année ${y}</strong><span class="cashed">Encaissé TTC : ${eur(t.ttc)}</span></div><div class="label">Pour moi</div><div class="mid">${eur(t.moi)}</div>${rows.length ? `<div class="owe">${rows.map(([who, what, a]) => `<div class="owe-row"><div class="owe-txt"><b>${who}</b><span>${what}</span></div><b>${eur(a)}</b></div>`).join('')}</div>` : ''}${note}`;
-}
-function viewPoche() {
-  const { y, m } = ui, tax = taxFor(y), mt = split(total(inMonth(y, m)), tax.rate), yt = split(total(inYear(y)), tax.rate);
-  let h = notice();
-  if (!db.settings.configured) h += `<div class="banner info">Calcul par défaut : libéral BNC, TVA 20 %, URSSAF 25,8 %. <button class="link" data-act="tab" data-v="params">Adapter à ma situation</button></div>`;
-  h += `<section class="card month-card"><div class="nav"><button data-act="prev" aria-label="Mois précédent">‹</button><div class="nav-title"><strong>${cap(MONTHS[m - 1])} ${y}</strong>${mt.ttc ? `<div class="cashed">Encaissé TTC : ${eur(mt.ttc)}</div>` : ''}</div><button data-act="next" aria-label="Mois suivant">›</button></div>${mt.ttc ? steps(mt, 'big') : `<div class="label">Pour moi</div><div class="big">${eur(0)}</div><p class="muted" style="margin:10px 0 0">Rien de saisi pour ce mois.</p>`}<div class="add-row"><button class="add-btn" data-act="openAdd">+ Ajouter un encaissement</button></div></section>`;
-  const filled = monthSpan(y).filled;
-  const note = tax.vl ? 'Ton impôt est inclus dans les cotisations URSSAF (versement libératoire).'
-    : `Impôt estimé à ${pctTxt(tax.rate)} du CA HT${tax.perso ? ', taux choisi' : tax.projected ? `, sur environ ${eur(Math.round(tax.ca) * 100)} HT prévus` : ''}${filled < MIN_MONTHS && !tax.perso ? `, encore peu fiable (${filled} mois saisi${filled > 1 ? 's' : ''})` : ''}.${tax.saved ? '' : ` <button class="link" data-act="tab" data-v="fiscal">Compléter ma situation fiscale</button>`}`;
-  h += `<section class="card year-card">${yt.ttc ? yearSummary(yt, y, `<p class="muted" style="margin:12px 0 0">${note}</p>`) : `<div class="year-head"><strong>Toute l'année ${y}</strong></div><p class="muted" style="margin:0">Rien de saisi cette année.</p>`}</section>`;
-  const rows = MONTHS.map((n, i) => ({ i: i + 1, n, ...split(total(inMonth(y, i + 1)), tax.rate) })).filter(r => r.ttc);
-  const tv = yt.tva !== 0, im = !yt.vl;
-  const cells = r => `<td class="n strong">${eur(r.moi)}</td><td class="n opt">${eur(r.urssaf)}</td><td class="n">${eur(r.ht)}</td>${tv ? `<td class="n opt">${eur(r.tva)}</td>` : ''}${im ? `<td class="n opt">${eur(r.impot)}</td>` : ''}<td class="n opt">${eur(r.ttc)}</td>`;
-  if (rows.length) h += `<section class="card"><h2>Mois par mois</h2><div class="scroll"><table><thead><tr><th>${y}</th><th class="n strong">Pour moi</th><th class="n opt">URSSAF</th><th class="n">À déclarer</th>${tv ? '<th class="n opt">TVA</th>' : ''}${im ? '<th class="n opt">Impôts</th>' : ''}<th class="n opt">Encaissé TTC</th></tr></thead><tbody>${rows.map(r => `<tr class="${r.i === m ? 'sel' : ''}" data-act="pick" data-v="${r.i}" tabindex="0"><td>${cap(r.n)}</td>${cells(r)}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${cells(yt)}</tr></tfoot></table></div></section>`;
-  return h;
-}
-
-function viewAdd() {
-  const a = ui.add, n = notice();
-  return `<dialog id="addDlg" aria-labelledby="addTitle"><h2 id="addTitle">Ajouter un encaissement</h2>${n}<form id="entry" class="entry-modal">
-    <label class="f">Date<input name="date" type="date" required value="${esc(a.date)}"></label>
-    <label class="f">Montant reçu TTC (€)<input name="ttc" inputmode="decimal" required autofocus placeholder="1 200,00" value="${esc(a.ttc)}"></label>
-    <label class="f wide">Client ou note (facultatif)<input name="client" value="${esc(a.client)}"></label>
-    <div class="row wide" style="justify-content:flex-end"><button type="button" data-act="closeAdd">Annuler</button><button class="primary">Ajouter</button></div></form></dialog>`;
-}
-function viewSaisie() {
-  const e = ui.editId ? db.encs.find(x => x.id === ui.editId) : null;
-  let h = notice() + `<section class="card"><h2>${e ? "Modifier l'encaissement" : 'Ajouter un encaissement'}</h2><form id="entry" class="entry">
-    <label class="f">Date<input name="date" type="date" required value="${e ? e.date : today()}"></label>
-    <label class="f">Montant reçu TTC (€)<input name="ttc" inputmode="decimal" required placeholder="1 200,00" value="${e ? (e.ttc / 100).toFixed(2).replace('.', ',') : ''}"></label>
-    <label class="f wide">Client ou note (facultatif)<input name="client" value="${esc(e?.client)}"></label>
-    <div class="row wide"><button class="primary">${e ? 'Enregistrer' : 'Ajouter'}</button>${e ? '<button type="button" data-act="cancel">Annuler</button>' : ''}</div></form></section>`;
-  const list = [...db.encs].sort((a, b) => b.date.localeCompare(a.date)), groups = {};
-  for (const x of list) (groups[x.date.slice(0, 7)] ||= []).push(x);
-  h += `<section class="card"><h2>Déjà saisi</h2>` + (list.length ? Object.entries(groups).map(([k, g]) => {
-    const t = split(total(g), taxFor(+k.slice(0, 4)).rate);
-    return `<div class="month"><span>${cap(MONTHS[+k.slice(5) - 1])} ${k.slice(0, 4)}</span><span class="muted">${eur(t.ttc)} encaissés · ${eur(t.moi)} pour moi</span></div>` + g.map(x => `<div class="entry-line"><div><div>${esc(x.client) || 'Encaissement'}</div><div class="muted">${x.date.split('-').reverse().join('/')}</div></div><div class="row" style="justify-content:flex-end"><span class="amt">${eur(x.ttc)}</span><button class="link" data-act="edit" data-id="${x.id}">Modifier</button><button class="link" data-act="del" data-id="${x.id}">Supprimer</button></div></div>`).join('');
-  }).join('') : `<p class="muted" style="margin:0">Rien pour l'instant. Ton premier encaissement apparaîtra ici.</p>`) + `</section>`;
-  return h;
-}
-
-const FIELDS = [
-  ['parts', 'Nombre de parts', 'Indiqué sur ton avis d\'imposition', 'n'],
-  ['autres', 'Autres revenus imposables du foyer', 'Salaires, conjoint, loyers… par an', 'e'],
-  ['deductions', 'Déductions', 'PER, pensions alimentaires… par an', 'e'],
-  ['reductions', 'Réductions et crédits d\'impôt', 'Dons, garde d\'enfants, emploi à domicile…', 'e'],
-  ['acomptes', 'Acomptes déjà payés sur cette activité', 'Voir ton espace impots.gouv.fr', 'e'],
-];
-const frNum = n => String(n).replace('.', ',');
-function viewFiscal() {
-  const y = ui.y, f = fiscal(y), t = taxFor(y), edit = ui.fiscalEdit || !f.saved;
-  let h = notice() + (t.vl ? '<div class="banner info">Versement libératoire activé dans les paramètres : rien à garder en plus pour cette activité.</div>' : '') + `<div class="nav"><button data-act="prevYear" aria-label="Année précédente">‹</button><div class="nav-title"><strong>Revenus ${y}</strong><div class="cashed">Impôt payé en ${y + 1}</div></div><button data-act="nextYear" aria-label="Année suivante">›</button></div>`;
-  const prev = db.fiscal?.[y - 1]?.saved || inYear(y - 1).length ? taxFor(y - 1) : null;
-  if (prev && !prev.vl) h += `<div class="banner info">En ${y}, tu paies l'impôt sur tes revenus ${y - 1} : environ ${eur(Math.round(prev.reste) * 100)}. <button class="link" data-act="prevYear">Voir ${y - 1}</button></div>`;
-  h += `<section class="card"><div class="label">Impôt sur mes revenus ${y}, à payer en ${y + 1}</div><div class="big">${eur(Math.round(t.reste) * 100)}</div><div class="lines"><div><span>CA HT ${t.manual ? 'indiqué à la main' : t.projected ? 'projeté à ce rythme' : 'encaissé'}</span><span>${eur(Math.round(t.ca) * 100)}</span></div><div><span>Revenu imposable après ${db.settings.abattement} % d'abattement</span><span>${eur(Math.round(t.imposable) * 100)}</span></div><div><span>Impôt estimé du foyer</span><span>${eur(Math.round(t.foyer) * 100)}</span></div><div><span>Dont lié à ton activité</span><span>${eur(Math.round(t.activite) * 100)}</span></div><div><span>Acomptes déjà payés</span><span>− ${eur(Math.round(t.acomptes) * 100)}</span></div></div><p class="muted" style="margin:10px 0 0">${t.manual ? `Estimation de l'impôt payé en ${y + 1} sur ces revenus.` : "C'est le montant à mettre de côté sur l'année, réparti mois par mois dans Ma poche."}</p>${t.perso ? `<p class="muted" style="margin:10px 0 0">Sur la page Ma poche, ton taux choisi de ${pctTxt(f.taux)} remplace ce calcul.</p>` : ''}</section>`;
-  if (edit) {
-    h += `<section class="card"><h2>Ma situation ${y}</h2><form id="fiscal" class="settings">
-      <label class="f">CA HT de l'année (€)<input name="caHT" inputmode="decimal" placeholder="Calculé depuis tes saisies" value="${f.caHT == null ? '' : frNum(f.caHT)}"><span class="muted">Facultatif : pour une année passée que tu n'as pas saisie</span></label>
-      <label class="f">Situation<select name="couple"><option value="0" ${f.couple ? '' : 'selected'}>Seul(e)</option><option value="1" ${f.couple ? 'selected' : ''}>Marié(e) ou pacsé(e), déclaration commune</option></select></label>
-      ${FIELDS.map(([k, l, hint, type]) => `<label class="f">${l}${type === 'e' ? ' (€)' : ''}<input name="${k}" inputmode="decimal" required value="${frNum(f[k])}"><span class="muted">${hint}</span></label>`).join('')}
-      <label class="f">Taux d'impôt choisi (%)<input name="taux" inputmode="decimal" placeholder="Automatique" value="${f.taux === null ? '' : frNum(f.taux)}"><span class="muted">Facultatif, remplace l'estimation</span></label>
-      <div class="row" style="grid-column:1/-1"><button class="primary">Enregistrer</button>${f.saved ? '<button type="button" data-act="fiscalCancel">Annuler</button>' : ''}</div></form></section>`;
-  } else {
-    h += `<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Ma situation ${y}</h2><button data-act="fiscalEdit">Modifier</button></div><div class="saved"><div><span>CA HT de l'année</span><b>${f.caHT == null ? 'Depuis mes saisies' : eur(Math.round(f.caHT * 100))}</b></div><div><span>Situation</span><b>${f.couple ? 'Marié(e) ou pacsé(e)' : 'Seul(e)'}</b></div>${FIELDS.map(([k, l, , type]) => `<div><span>${l}</span><b>${type === 'e' ? eur(Math.round(f[k] * 100)) : frNum(f[k])}</b></div>`).join('')}<div><span>Taux d'impôt choisi</span><b>${f.taux === null ? 'Automatique' : pctTxt(f.taux)}</b></div></div></section>`;
-  }
-  h += `<p class="muted">Estimation avec le barème et l'abattement des paramètres, qui peuvent changer pour tes revenus ${y}. Elle ignore le plafonnement du quotient familial et la contribution sur les hauts revenus. Le montant exact sera sur ton avis d'imposition : compare avec le simulateur d'impots.gouv.fr.</p>`;
-  return h;
-}
-
-const BUDGET_START = ['Logement', 'Abonnements', 'Assurance'];
-const budgetTotal = () => (db.budget || []).reduce((a, x) => a + x.amount, 0);
-function readBudgetForm() {
-  return [...document.querySelectorAll('#budget .budget-row')].map(r => ({ label: r.querySelector('[name=label]').value, amount: r.querySelector('[name=amount]').value }));
-}
-const extrasOf = prefix => (db.extras || []).filter(x => x.month.startsWith(prefix));
-const sumAmount = list => list.reduce((a, x) => a + x.amount, 0);
-function viewBudget() {
-  const { y, m } = ui, rate = taxFor(y).rate, charges = budgetTotal(), mt = total(inMonth(y, m)), yt = total(inYear(y));
-  const span = monthSpan(y), months = span.count, enough = span.filled >= MIN_MONTHS;
-  const moi = split(mt, rate).moi, monthKey = `${y}-${pad(m)}`, extras = extrasOf(monthKey), extrasTotal = sumAmount(extras), left = moi - charges - extrasTotal;
-  const avgFree = months ? split(yt, rate).moi / months : 0, varMonths = new Set(extrasOf(String(y)).map(x => x.month)).size, avgExtras = varMonths ? sumAmount(extrasOf(String(y))) / varMonths : 0, avgLeft = avgFree - charges - avgExtras;
-  const verdict = c => c >= 0 ? eur(c) : `− ${eur(-c)}`;
-  let h = notice() + `<section class="card month-card"><div class="nav"><button data-act="prev" aria-label="Mois précédent">‹</button><strong>${cap(MONTHS[m - 1])} ${y}</strong><button data-act="next" aria-label="Mois suivant">›</button></div><div class="label">${!mt.ttc ? 'Aucun encaissement saisi ce mois-ci' : left >= 0 ? 'Je peux épargner ce mois-ci' : 'Il me manque ce mois-ci'}</div><div class="big">${mt.ttc ? eur(Math.abs(left)) : '–'}</div><div class="lines"><div><span>Pour moi</span><span>${eur(moi)}</span></div><div><span>Charges fixes</span><span>− ${eur(charges)}</span></div>${extrasTotal ? `<div><span>Dépenses variables</span><span>− ${eur(extrasTotal)}</span></div>` : ''}</div>${mt.ttc && !extrasTotal ? '<p class="muted" style="margin:10px 0 0">Aucune dépense variable saisie ce mois-ci : ce montant baissera quand tu les ajouteras.</p>' : ''}${charges ? '' : '<p class="muted" style="margin:10px 0 0">Tes charges fixes ne sont pas encore renseignées : ce montant est surestimé.</p>'}</section>`;
-  h += `<section class="card"><h2>Dépenses variables de ${MONTHS[m - 1]} ${y}</h2><p class="muted" style="margin:0 0 10px">Tout ce qui n'est pas une charge fixe, en un seul montant.</p><form id="extra" class="row"><input name="amount" style="flex:1;min-width:120px" aria-label="Dépenses variables du mois" inputmode="decimal" placeholder="0,00" value="${extrasTotal ? (extrasTotal / 100).toFixed(2).replace('.', ',') : ''}"><button>Enregistrer</button></form></section>`;
-  const dots = Array.from({ length: MIN_MONTHS }, (_, i) => `<i class="${i < span.filled ? 'on' : ''}"></i>`).join('');
-  h += `<h2 class="year-title">En moyenne en ${y}</h2><section class="card">` + (enough
-    ? `<div class="label">Je peux épargner par mois</div><div class="mid">${verdict(Math.round(avgLeft))}</div><p class="muted" style="margin:8px 0 0">Calculé sur ${months} mois, ${/^[ao]/.test(MONTHS[span.first - 1]) ? "d'" : 'de '}${MONTHS[span.first - 1]} à ${MONTHS[span.last - 1]}, mois sans revenu compris : ${eur(Math.round(avgFree))} pour moi par mois, moins ${eur(charges)} de charges fixes${avgExtras ? ` et ${eur(Math.round(avgExtras))} de dépenses variables (moyenne sur ${varMonths} mois renseigné${varMonths > 1 ? 's' : ''})` : ', sans dépense variable saisie'}.</p>`
-    : `<div class="label">Pas encore assez de données</div><div class="dots" aria-hidden="true">${dots}</div><p class="muted" style="margin:8px 0 0">${span.filled} mois saisi${span.filled > 1 ? 's' : ''} sur ${MIN_MONTHS}. La moyenne s'affichera à partir de ${MIN_MONTHS} mois. <button class="link" data-act="openAdd">Ajouter un encaissement</button></p>`) + `</section>`;
-  const edit = ui.budgetDraft;
-  if (edit) {
-    h += `<section class="card"><h2>Mes charges fixes par mois</h2><p class="muted" style="margin:0 0 10px">Ce qui revient chaque mois au même montant. Ce qui bouge va dans les dépenses variables.</p><form id="budget">${edit.map((x, i) => `<div class="budget-row"><input name="label" aria-label="Nom de la charge" placeholder="Nom" value="${esc(x.label)}"><input name="amount" aria-label="Montant par mois" inputmode="decimal" placeholder="0,00" value="${esc(x.amount)}"><button type="button" class="link" data-act="budgetDel" data-v="${i}">Retirer</button></div>`).join('')}<div class="row" style="margin-top:12px"><button type="button" data-act="budgetAdd">+ Ajouter une ligne</button><button class="primary">Enregistrer</button>${db.budget ? '<button type="button" data-act="budgetCancel">Annuler</button>' : ''}</div></form></section>`;
-  } else {
-    h += `<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Mes charges fixes par mois</h2><button data-act="budgetEdit">Modifier</button></div>${db.budget?.length ? `<div class="saved">${db.budget.map(x => `<div><span>${esc(x.label)}</span><b>${eur(x.amount)}</b></div>`).join('')}<div><span>Total</span><b>${eur(charges)}</b></div></div>` : '<p class="muted" style="margin:0">Aucune charge fixe pour l\'instant.</p>'}</section>`;
-  }
-  return h;
-}
-
-function viewParams() {
-  const s = db.settings, num = n => String(n).replace('.', ',');
-  const rows = s.bareme.map(([top, r], i) => `<div class="tax-row"><span>${i === s.bareme.length - 1 ? `Au-delà de ${(s.bareme[i - 1][0]).toLocaleString('fr-FR')} €` : `Jusqu'à`}</span>${top === null ? '<span></span>' : `<input name="top${i}" inputmode="numeric" aria-label="Plafond de la tranche ${i + 1}" value="${top}">`}<input name="rate${i}" inputmode="decimal" aria-label="Taux de la tranche ${i + 1} en %" value="${num(r)}"><span>%</span></div>`).join('');
-  return `<div class="head-simple"><h1>Paramètres</h1></div>` + notice() + `<form id="params">
-  <section class="card"><h2>Mon activité</h2><div class="settings">
-    <label class="f full">Type d'activité en micro-entreprise<select name="activite" id="activite">${Object.entries(ACTIVITES).map(([k, a]) => `<option value="${k}" ${s.activite === k ? 'selected' : ''}>${a.label}</option>`).join('')}</select></label>
-    <label class="f">URSSAF sur le HT, CFP incluse (%)<input name="urssafRate" inputmode="decimal" value="${num(s.urssafRate)}"></label>
-    <label class="f">Abattement fiscal (%)<input name="abattement" inputmode="decimal" value="${num(s.abattement)}"></label>
-    <label class="c full"><input type="checkbox" id="vl" name="vl" ${s.vl ? 'checked' : ''}><span>J'ai le versement libératoire : l'impôt est inclus dans le taux URSSAF</span></label>
-    <p class="muted full" style="margin:0">Choisir une activité remplit ces taux avec les valeurs 2026. Si tu as l'ACRE ou un autre taux, modifie le champ URSSAF.</p>
-  </div></section>
-  <section class="card"><h2>TVA</h2><div class="settings">
-    <label class="c full"><input type="checkbox" id="tvaOn" name="tvaOn" ${s.tvaOn ? 'checked' : ''}><span>Je facture la TVA</span></label>
-    <label class="f" id="tvaRateField" ${s.tvaOn ? '' : 'hidden'}>Taux de TVA (%)<input name="tvaRate" inputmode="decimal" value="${num(s.tvaRate)}"></label>
-  </div></section>
-  <section class="card"><h2>Barème de l'impôt, pour une part</h2>${rows}
-    <div class="settings" style="margin-top:12px"><label class="f">Décote, personne seule (€)<input name="decoteSeul" inputmode="numeric" value="${s.decoteSeul}"></label><label class="f">Décote, couple (€)<input name="decoteCouple" inputmode="numeric" value="${s.decoteCouple}"></label></div>
-    <p class="muted">Valeurs 2026 par défaut, à vérifier chaque année sur impots.gouv.fr. <button type="button" class="link" data-act="resetBareme">Revenir au barème 2026</button></p></section>
-  <div class="row" style="margin-bottom:14px"><button class="primary">Enregistrer</button><span class="muted">Les nouveaux taux de TVA et d'URSSAF valent pour les prochains encaissements. Ceux déjà saisis gardent leurs taux. L'impôt est recalculé partout.</span></div></form>
-  <section class="card"><h2>Sauvegarde</h2><p class="muted">Tes données restent dans ce navigateur, sur cet appareil. Garde une copie à l'abri, par exemple une fois par mois.</p><div class="row"><button data-act="backup" type="button">Télécharger une sauvegarde</button><label class="btn">Restaurer<input id="restore" type="file" accept=".json,application/json" hidden></label></div></section>`;
-}
-
-const actions = {
-  openAdd: () => { const cur = ui.y === now.getFullYear() && ui.m === now.getMonth() + 1; ui.add = { date: cur ? today() : `${ui.y}-${pad(ui.m)}-01`, ttc: '', client: '' }; },
-  closeAdd: () => ui.add = null,
-  resetBareme: () => { const f = $('#params'); BAREME_2026.forEach(([top, r], i) => { if (top !== null) f[`top${i}`].value = top; f[`rate${i}`].value = String(r); }); f.decoteSeul.value = 897; f.decoteCouple.value = 1483; return false; },
-  budgetEdit: () => ui.budgetDraft = (db.budget?.length ? db.budget : BUDGET_START.map(label => ({ label, amount: 0 }))).map(x => ({ label: x.label, amount: x.amount ? (x.amount / 100).toFixed(2).replace('.', ',') : '' })),
-  budgetCancel: () => ui.budgetDraft = null,
-  budgetAdd: () => ui.budgetDraft = [...readBudgetForm(), { label: '', amount: '' }],
-  budgetDel: t => { const d = readBudgetForm(); d.splice(+t.dataset.v, 1); ui.budgetDraft = d; },
-  prevYear: () => { ui.y--; ui.fiscalEdit = false; },
-  nextYear: () => { ui.y++; ui.fiscalEdit = false; },
-  fiscalEdit: () => ui.fiscalEdit = true,
-  fiscalCancel: () => ui.fiscalEdit = false,
-  tab: t => { ui.tab = t.dataset.v; ui.editId = null; ui.fiscalEdit = false; ui.budgetDraft = t.dataset.v === 'budget' && !db.budget ? BUDGET_START.map(label => ({ label, amount: '' })) : null; },
-  prev: () => { if (--ui.m < 1) { ui.m = 12; ui.y--; } },
-  next: () => { if (++ui.m > 12) { ui.m = 1; ui.y++; } },
-  pick: t => ui.m = +t.dataset.v,
-  edit: t => { ui.editId = t.dataset.id; scrollTo(0, 0); },
-  cancel: () => ui.editId = null,
-  del: t => { const e = db.encs.find(x => x.id === t.dataset.id); if (confirm(`Supprimer l'encaissement de ${eur(e.ttc)} ?`)) { db.encs = db.encs.filter(x => x !== e); save(); } },
-  backup: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' })); a.download = `ma-poche-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
-};
-document.addEventListener('click', ev => { const t = ev.target.closest('[data-act]'); if (t) { if (actions[t.dataset.act](t) !== false) render(); } });
-document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('tr[data-act]')) { ev.preventDefault(); ev.target.click(); } });
-document.addEventListener('change', ev => {
-  const c = ev.target;
-  if (c.id === 'tvaOn') { $('#tvaRateField').hidden = !c.checked; return; }
-  if (c.id === 'activite' || c.id === 'vl') { const f = c.form, a = ACTIVITES[f.activite.value]; f.urssafRate.value = String(+(a.urssaf + (f.vl.checked ? a.vl : 0)).toFixed(1)).replace('.', ','); f.abattement.value = a.abattement; return; }
-  if (ev.target.id !== 'restore' || !ev.target.files[0]) return;
-  ev.target.files[0].text().then(txt => {
-    try {
-      const d = JSON.parse(txt);
-      if (!Array.isArray(d.encs)) throw 0;
-      if (confirm(`Remplacer tes données par cette sauvegarde (${d.encs.length} encaissements) ?`)) { db = migrateBudget({ ...d, settings: { ...DEFAULTS, ...d.settings } }); save(); ui.notice = { kind: 'good', text: 'Sauvegarde restaurée.' }; }
-    } catch (e) { ui.notice = { kind: 'bad', text: "Ce fichier n'est pas une sauvegarde valide." }; }
-    render();
+// Mis de côté, déjà payé, reste à payer, pour chaque organisme.
+function provisionStates(incomes, payments) {
+  const t = sumSplits(incomes);
+  return ['urssaf', 'tva', 'impot'].map(kind => {
+    const paid = payments.filter(p => p.kind === kind).reduce((a, p) => a + p.amount, 0);
+    return { kind, provisioned: t[kind], paid, remaining: t[kind] - paid };
   });
-});
+}
+// Tampon du compte pro : solde de départ + net de l'activité − salaires versés. La TVA ne compte pas, elle est reversée.
+function proBuffer(incomes, salaries, opening, salary) {
+  const net = sumSplits(incomes).net, paid = salaries.reduce((a, s) => a + s.amount, 0), buffer = opening + net - paid;
+  return { buffer, monthsCovered: salary > 0 ? buffer / salary : 0, net, paid };
+}
+const signed = m => m.type === 'retrait' ? -m.amount : m.amount;
+const balanceOf = moves => moves.reduce((a, m) => a + signed(m), 0);
+// Statut : solde comparé à une trajectoire linéaire entre la création de l'enveloppe et la date cible, à 5 % près.
+function goalView(env, balance, now) {
+  if (!env.target) return { progress: null, monthsLeft: null, needed: null, status: 'sans-cible' };
+  const progress = Math.max(0, balance / env.target);
+  if (balance >= env.target) return { progress: 1, monthsLeft: 0, needed: 0, status: 'atteint' };
+  if (!env.targetDate) return { progress, monthsLeft: null, needed: null, status: 'sans-echeance' };
+  const monthsLeft = Math.max(0, monthsBetween(now, env.targetDate));
+  const needed = monthsLeft > 0 ? Math.ceil((env.target - balance) / monthsLeft) : env.target - balance;
+  const total = Math.max(1, monthsBetween(env.createdAt.slice(0, 7), env.targetDate));
+  const elapsed = Math.min(total, Math.max(0, monthsBetween(env.createdAt.slice(0, 7), now)));
+  const expected = env.target * elapsed / total;
+  const status = monthsLeft === 0 ? 'retard' : balance >= expected * 1.05 ? 'avance' : balance >= expected * 0.95 ? 'temps' : 'retard';
+  return { progress, monthsLeft, needed, status };
+}
+const STATUS = { atteint: ['Objectif atteint', 'good'], avance: ['En avance', 'good'], temps: ['Dans les temps', ''], retard: ['En retard', 'bad'], 'sans-echeance': ['Sans date cible', ''], 'sans-cible': ['Sans plafond', ''] };
+// Versements en début de mois, intérêts composés au taux mensuel équivalent.
+function project(monthly, years, rate, start = 0) {
+  const r = Math.pow(1 + rate / 100, 1 / 12) - 1, pts = [{ year: 0, invested: start, capital: start }];
+  let capital = start, invested = start;
+  for (let m = 1; m <= years * 12; m++) { capital = (capital + monthly) * (1 + r); invested += monthly; if (m % 12 === 0) pts.push({ year: m / 12, invested: Math.round(invested), capital: Math.round(capital) }); }
+  return pts;
+}
+// Épargne cumulée à chaque fin de mois, reconstruite depuis les mouvements. Le dernier point prend les valeurs actuelles.
+function savingsHistory(moves, now, adjustNow = 0) {
+  if (!moves.length) return [];
+  const first = moves.map(m => m.date.slice(0, 7)).sort()[0], n = Math.max(0, monthsBetween(first, now)), out = [];
+  for (let i = 0; i <= n; i++) { const k = addMonths(first, i); out.push({ month: k, total: moves.filter(m => m.date.slice(0, 7) <= k).reduce((a, m) => a + signed(m), 0) }); }
+  if (out.length) out[out.length - 1].total += adjustNow;
+  return out;
+}
+// Le PEA : la valeur saisie ligne par ligne remplace la somme des mouvements pour la première enveloppe PEA.
+const peaEnvelope = () => db.envelopes.find(e => e.account === 'pea' && !e.archived);
+const peaTotals = () => ({ invested: db.peaLines.reduce((a, l) => a + l.invested, 0), value: db.peaLines.reduce((a, l) => a + l.currentValue, 0) });
+const movesOf = id => db.movements.filter(m => m.envelopeId === id);
+function envValue(env) {
+  const bal = balanceOf(movesOf(env.id));
+  return env === peaEnvelope() && db.peaLines.length ? peaTotals().value : bal;
+}
+const activeEnvs = () => db.envelopes.filter(e => !e.archived).sort((a, b) => a.order - b.order);
+const totalSavings = () => db.envelopes.reduce((a, e) => a + envValue(e), 0);
+
+// ---------- Rendu ----------
+const PAGES = [['dashboard', '🏠', 'Tableau de bord'], ['enveloppes', '🗂️', 'Enveloppes'], ['revenus', '🧾', 'Revenus'], ['mois', '🗓️', 'Ce mois-ci'], ['pea', '📈', 'PEA'], ['projections', '🔭', 'Projections'], ['reglages', '⚙️', 'Réglages']];
+const ui = { year: new Date().getFullYear(), open: null };
+const page = () => { const p = location.hash.slice(1); return PAGES.some(x => x[0] === p) ? p : 'dashboard'; };
+// « Comme le système » laisse décider le navigateur (ou claude.ai) ; un choix explicite pose data-theme.
+function applyTheme() {
+  const t = db.settings.theme, root = document.documentElement;
+  if (t === 'light' || t === 'dark') { root.dataset.theme = t; root.dataset.themeOwn = '1'; }
+  else if (root.dataset.themeOwn) { delete root.dataset.theme; delete root.dataset.themeOwn; }
+}
+function render() {
+  applyTheme();
+  const p = page(), links = PAGES.map(([k, ico, l]) => `<a href="#${k}" ${p === k ? 'aria-current="page"' : ''}><span class="ico" aria-hidden="true">${ico}</span>${l}</a>`).join('');
+  $('#nav').innerHTML = links; $('#mnav').innerHTML = links;
+  $('#demoBadge').innerHTML = demo ? '<span class="badge warn">Démo</span>' : '';
+  $('#main').innerHTML = (demo ? `<div class="banner warn">Mode démo : données d'exemple. Tes vraies données ne sont pas touchées. <button class="ghost" data-act="demoOff">Quitter la démo</button></div>` : '') + VIEWS[p]();
+  document.title = `${PAGES.find(x => x[0] === p)[2]} · Ma poche`;
+}
+const head = (title, sub, action = '') => `<div class="head"><div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${action}</div>`;
+const stat = (label, value, hint = '', cls = '') => `<div class="card stat"><div class="label">${label}</div><div class="value ${cls}">${value}</div>${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
+const bar = (ratio, color) => `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(1, ratio) * 100)}"><i style="width:${(Math.min(1, Math.max(0, ratio)) * 100).toFixed(1)}%;background:${color}"></i></div>`;
+const empty = t => `<p class="muted" style="text-align:center;padding:18px;border:1px dashed var(--border);border-radius:12px;margin:0">${t}</p>`;
+
+// Graphique en courbes (SVG maison, sans bibliothèque).
+function lineChart(series, labels, { height = 220, area = false } = {}) {
+  const W = 640, H = height, L = 64, B = 24, T = 10, R = 14;
+  const all = series.flatMap(s => s.values), max = Math.max(1, ...all), min = Math.min(0, ...all);
+  const raw = (max - min) / 100 / 4, mag = 10 ** Math.floor(Math.log10(Math.max(raw, 1))), step = [1, 2, 2.5, 5, 10].find(s => s * mag >= raw) * mag;
+  const top = Math.ceil(max / 100 / step) * step, bottom = Math.floor(min / 100 / step) * step;
+  const x = i => L + (W - L - R) * (labels.length < 2 ? .5 : i / (labels.length - 1)), y = v => T + (H - T - B) * (1 - (v / 100 - bottom) / Math.max(1e-9, top - bottom));
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(x => x.name).join(', '))}">`;
+  for (let v = bottom; v <= top + 1e-9; v += step) s += `<line x1="${L}" x2="${W - R}" y1="${y(v * 100)}" y2="${y(v * 100)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v * 100) + 4}" text-anchor="end">${axisLabel(v)}</text>`;
+  const every = Math.ceil(labels.length / 8);
+  // Le dernier libellé s'affiche toujours ; on retire l'avant-dernier affiché s'il est trop proche.
+  labels.forEach((l, i) => { const last = i === labels.length - 1; if ((i % every === 0 && !(i > labels.length - 1 - every && !last && every > 1)) || last) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(l)}</text>`; });
+  for (const se of series) {
+    const pts = se.values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+    if (area && pts.length > 1) s += `<path d="M${pts[0]} L${pts.join(' L')} L${x(se.values.length - 1)},${y(Math.max(0, bottom * 100))} L${x(0)},${y(Math.max(0, bottom * 100))}Z" fill="${se.color}" opacity=".12"/>`;
+    s += `<polyline points="${pts.join(' ')}" fill="none" stroke="${se.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (pts.length) s += `<circle cx="${x(se.values.length - 1)}" cy="${y(se.values.at(-1))}" r="4" fill="${se.color}"/>`;
+  }
+  return s + '</svg>';
+}
+const axisLabel = v => Math.abs(v) >= 10000 ? `${(v / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} k€` : `${Math.round(v).toLocaleString('fr-FR')} €`;
+function donut(parts) {
+  const total = parts.reduce((a, p) => a + p.value, 0) || 1, R = 70, C = 2 * Math.PI * R; let off = 0;
+  let s = `<svg viewBox="0 0 180 180" width="180" height="180" role="img" aria-label="Répartition"><g transform="rotate(-90 90 90)">`;
+  for (const p of parts) { const len = p.value / total * C; s += `<circle cx="90" cy="90" r="${R}" fill="none" stroke="${p.color}" stroke-width="26" stroke-dasharray="${Math.max(0, len - 2)} ${C}" stroke-dashoffset="${-off}"/>`; off += len; }
+  return s + '</g></svg>';
+}
+
+// ---------- Pages ----------
+const VIEWS = {};
+VIEWS.dashboard = () => {
+  const now = nowMonth(), s = db.settings, envs = activeEnvs(), total = totalSavings();
+  const pea = peaEnvelope(), adj = pea && db.peaLines.length ? peaTotals().value - balanceOf(movesOf(pea.id)) : 0;
+  const hist = savingsHistory(db.movements, now, adj), prev = hist.length > 1 ? hist.at(-2).total : null;
+  const buf = proBuffer(db.incomes, db.salaries, s.proOpening, s.salary), prov = provisionStates(db.incomes, db.provisionPayments), left = prov.reduce((a, p) => a + Math.max(0, p.remaining), 0);
+  let h = head('Tableau de bord', monthLabel(now).replace(/^./, c => c.toUpperCase()));
+  if (!db.envelopes.length && !db.incomes.length) h += `<div class="banner">Bienvenue ! Crée tes enveloppes, ajoute un encaissement, ou essaie avec des données d'exemple. <button class="ghost" data-act="demoOn">Voir la démo</button>${store.get(KEYS.legacy) && !demo ? ` <button class="ghost" data-act="importLegacy">Importer l'ancien outil</button>` : ''}</div>`;
+  h += `<div class="grid g3">${stat('Épargne totale', eur0(total), prev === null ? 'Somme de tes enveloppes' : `<span class="${total - prev >= 0 ? 'good' : 'bad'}">${total - prev >= 0 ? '+' : '−'} ${eur0(Math.abs(total - prev))}</span> depuis le mois dernier`)}
+    ${stat('Tampon du compte pro', eur0(buf.buffer), `${buf.monthsCovered.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} mois de salaire couverts`, buf.buffer < 0 ? 'bad' : buf.monthsCovered < 1 ? 'warn' : '')}
+    ${stat('Provisions restant à payer', eur0(left), 'URSSAF, TVA et impôt')}</div>`;
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Évolution de l'épargne</h2><p>Fin de chaque mois${adj ? ', valeur actuelle du PEA pour le dernier point' : ''}</p></div></div>${hist.length > 1 ? lineChart([{ name: 'Épargne', color: '#6366f1', values: hist.map(p => p.total) }], hist.map(p => MONTHS_S[+p.month.slice(5) - 1] + (p.month.endsWith('-01') ? ' ' + p.month.slice(2, 4) : '')), { area: true }) : empty('La courbe apparaîtra après deux mois de mouvements.')}</div>`;
+  h += `<div class="head" style="margin:28px 0 14px"><h2 style="font-size:18px">Objectifs</h2><a class="btn" href="#enveloppes">Gérer</a></div>`;
+  h += envs.length ? `<div class="grid gauto">${envs.map(goalCard).join('')}</div>` : empty('Aucune enveloppe pour l\'instant. <a href="#enveloppes">Créer une enveloppe</a>');
+  h += `<div class="card" style="margin-top:14px"><div class="card-head"><div><h2>Provisions sur le compte pro</h2><p>Ce que tu as mis de côté, ce qui est déjà payé et ce qui reste dû</p></div><a class="btn" href="#revenus">Revenus</a></div><div class="scroll"><table><thead><tr><th>Organisme</th><th class="n">Mis de côté</th><th class="n">Payé</th><th class="n">Reste à payer</th></tr></thead><tbody>${prov.filter(p => p.provisioned || p.paid).map(p => `<tr><td>${KINDS[p.kind]}</td><td class="n">${eur(p.provisioned)}</td><td class="n">${eur(p.paid)}</td><td class="n ${p.remaining < 0 ? 'warn' : ''}">${eur(p.remaining)}</td></tr>`).join('') || `<tr><td colspan="4" class="muted">Aucun encaissement saisi.</td></tr>`}</tbody></table></div><p class="muted" style="margin:10px 0 0">Un reste négatif veut dire que tu as payé plus que ce qui était provisionné : vérifie tes taux dans les réglages.</p></div>`;
+  return h;
+};
+function goalCard(e) {
+  const v = envValue(e), g = goalView(e, v, nowMonth()), [label, cls] = STATUS[g.status];
+  return `<div class="card"><div class="row spread"><div class="env-head"><span class="emoji" style="background:${e.color}22">${esc(e.emoji)}</span><div><h2>${esc(e.name)}</h2><span class="muted">${ACCOUNTS[e.account]}${e.targetDate ? ` · ${monthLabel(e.targetDate)}` : ''}</span></div></div><span class="badge ${cls}">${label}</span></div>
+    <div class="big">${eur0(v)}${e.target ? `<span class="muted" style="font-size:14px;font-weight:500"> / ${eur0(e.target)}</span>` : ''}</div>
+    ${e.target ? bar(g.progress, e.color) : ''}
+    <div class="muted" style="margin-top:8px">${g.status === 'atteint' ? 'Bravo, la cible est atteinte.' : g.needed ? `Il te faut <b class="num" style="color:var(--text)">${eur0(g.needed)}/mois</b> pour y arriver${g.monthsLeft ? ` (${g.monthsLeft} mois)` : ''}. Prévu : ${eur0(e.monthlyPlan)}/mois.` : `Prévu : ${eur0(e.monthlyPlan)}/mois.`}</div></div>`;
+}
+
+VIEWS.enveloppes = () => {
+  const envs = activeEnvs(), archived = db.envelopes.filter(e => e.archived);
+  let h = head('Enveloppes', 'Un objectif par enveloppe, sur le compte de ton choix', `<button class="primary" data-act="envNew">+ Nouvelle enveloppe</button>`);
+  h += envs.length ? envs.map(envBlock).join('') : empty('Crée ta première enveloppe : épargne de sécurité, voyage, bourse…');
+  if (archived.length) h += `<details style="margin-top:20px"><summary>Archivées (${archived.length})</summary><div style="margin-top:12px">${archived.map(envBlock).join('')}</div></details>`;
+  return h;
+};
+function envBlock(e) {
+  const v = envValue(e), moves = movesOf(e.id).slice().reverse(), g = goalView(e, v, nowMonth()), [label, cls] = STATUS[g.status], open = ui.open === e.id;
+  return `<div class="card" style="margin-bottom:12px"><div class="row spread"><div class="env-head"><span class="emoji" style="background:${e.color}22">${esc(e.emoji)}</span><div><h2>${esc(e.name)}</h2><span class="muted">${ACCOUNTS[e.account]} · ${eur0(e.monthlyPlan)}/mois prévus${e.target ? ` · cible ${eur0(e.target)}` : ''}${e.targetDate ? ` en ${monthLabel(e.targetDate)}` : ''}</span></div></div><div class="row"><span class="badge ${cls}">${label}</span></div></div>
+    <div class="big">${eur(v)}</div>${e.target ? bar(g.progress, e.color) : ''}
+    <div class="row" style="margin-top:14px">${e.archived ? '' : `<button class="primary" data-act="moveNew" data-id="${e.id}">+ Mouvement</button>`}<button data-act="toggleHist" data-id="${e.id}">${open ? 'Masquer' : 'Historique'} (${moves.length})</button><button class="ghost" data-act="envEdit" data-id="${e.id}">Modifier</button><button class="ghost" data-act="envArchive" data-id="${e.id}">${e.archived ? 'Désarchiver' : 'Archiver'}</button></div>
+    ${open ? `<div class="scroll" style="margin-top:12px">${moves.length ? `<table><thead><tr><th>Date</th><th>Type</th><th class="n">Montant</th><th>Note</th><th></th></tr></thead><tbody>${moves.map(m => `<tr><td>${frDate(m.date)}</td><td>${MOVE_TYPES[m.type]}</td><td class="n ${m.type === 'retrait' ? 'bad' : ''}">${m.type === 'retrait' ? '−' : '+'} ${eur(m.amount)}</td><td>${esc(m.note)}</td><td class="n"><button class="ghost" data-act="moveEdit" data-id="${m.id}">Modifier</button></td></tr>`).join('')}</tbody></table>` : empty('Aucun mouvement.')}</div>` : ''}</div>`;
+}
+
+VIEWS.revenus = () => {
+  const y = String(ui.year), s = db.settings, list = db.incomes.filter(i => i.date.startsWith(y)).sort((a, b) => b.date.localeCompare(a.date)), t = sumSplits(list);
+  const buf = proBuffer(db.incomes, db.salaries, s.proOpening, s.salary);
+  const capRatio = t.ht / s.microCap, tvaRatio = t.ht / s.tvaThreshold, franchise = s.tvaRate === 0;
+  let h = head('Revenus', 'Encaissements clients, provisions et tampon du compte pro', `<div class="row"><button class="ghost" data-act="yearPrev" aria-label="Année précédente">‹</button><b>${y}</b><button class="ghost" data-act="yearNext" aria-label="Année suivante">›</button><button class="primary" data-act="incomeNew">+ Encaissement</button></div>`);
+  if (capRatio >= .9) h += `<div class="banner ${capRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(capRatio * 100)} du plafond micro (${eur0(s.microCap)}).</div>`;
+  if (franchise && tvaRatio >= .9) h += `<div class="banner ${tvaRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(tvaRatio * 100)} du seuil majoré de TVA (${eur0(s.tvaThreshold)}).</div>`;
+  h += `<div class="grid g3">${stat(`CA HT ${y}`, eur0(t.ht), `${pct(capRatio * 100)} du plafond micro`)}${stat('À mettre de côté', eur0(t.urssaf + t.tva + t.impot), `URSSAF ${eur0(t.urssaf)}${t.tva ? ` · TVA ${eur0(t.tva)}` : ''} · impôt ${eur0(t.impot)}`)}${stat('Tampon du compte pro', eur0(buf.buffer), `${buf.monthsCovered.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} mois de salaire (${eur0(s.salary)})`, buf.buffer < 0 ? 'bad' : '')}</div>`;
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Plafonds</h2></div></div><div class="grid ${franchise ? 'g2' : ''}" style="margin:0"><div><div class="row spread muted"><span>Plafond micro BNC</span><span class="num">${eur0(t.ht)} / ${eur0(s.microCap)}</span></div>${bar(capRatio, capRatio >= 1 ? 'var(--bad)' : capRatio >= .9 ? 'var(--warn)' : 'var(--accent)')}</div>${franchise ? `<div><div class="row spread muted"><span>Seuil majoré de TVA</span><span class="num">${eur0(t.ht)} / ${eur0(s.tvaThreshold)}</span></div>${bar(tvaRatio, tvaRatio >= 1 ? 'var(--bad)' : tvaRatio >= .9 ? 'var(--warn)' : 'var(--accent)')}</div>` : ''}</div>${franchise ? '' : '<p class="muted" style="margin:10px 0 0">Tu factures la TVA : le seuil de franchise ne te concerne pas.</p>'}</div>`;
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Encaissements ${y}</h2><p>Saisis le montant reçu TTC : HT, TVA, URSSAF et impôt sont calculés.</p></div></div>${list.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Client</th><th class="n">Reçu TTC</th><th class="n hide-sm">HT</th>${t.tva ? '<th class="n hide-sm">TVA</th>' : ''}<th class="n hide-sm">URSSAF</th><th class="n hide-sm">Impôt</th><th class="n">Net</th><th></th></tr></thead><tbody>${list.map(i => { const p = splitIncome(i); return `<tr><td>${frDate(i.date)}</td><td>${esc(i.client)}</td><td class="n">${eur(p.ttc)}</td><td class="n hide-sm">${eur(p.ht)}</td>${t.tva ? `<td class="n hide-sm">${eur(p.tva)}</td>` : ''}<td class="n hide-sm">${eur(p.urssaf)}</td><td class="n hide-sm">${eur(p.impot)}</td><td class="n"><b>${eur(p.net)}</b></td><td class="n"><button class="ghost" data-act="incomeEdit" data-id="${i.id}">Modifier</button></td></tr>`; }).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">${eur(t.ttc)}</td><td class="n hide-sm">${eur(t.ht)}</td>${t.tva ? `<td class="n hide-sm">${eur(t.tva)}</td>` : ''}<td class="n hide-sm">${eur(t.urssaf)}</td><td class="n hide-sm">${eur(t.impot)}</td><td class="n">${eur(t.net)}</td><td></td></tr></tfoot></table></div>` : empty('Aucun encaissement cette année.')}</div>`;
+  const pays = db.provisionPayments.filter(p => p.date.startsWith(y)).sort((a, b) => b.date.localeCompare(a.date)), sal = db.salaries.filter(p => p.month.startsWith(y)).sort((a, b) => b.month.localeCompare(a.month));
+  h += `<div class="grid g2"><div class="card"><div class="card-head"><div><h2>Paiements URSSAF, TVA, impôt</h2><p>Ce que tu as réellement payé</p></div><button data-act="payNew">+ Paiement</button></div>${pays.length ? pays.map(p => `<div class="list-row"><div>${KINDS[p.kind]}<div class="muted">${frDate(p.date)}${p.note ? ' · ' + esc(p.note) : ''}</div></div><div class="row"><b class="num">${eur(p.amount)}</b><button class="ghost" data-act="payEdit" data-id="${p.id}">Modifier</button></div></div>`).join('') : empty('Aucun paiement.')}</div>
+    <div class="card"><div class="card-head"><div><h2>Salaires versés</h2><p>Depuis le compte pro</p></div><button data-act="salNew">+ Salaire</button></div>${sal.length ? sal.map(p => `<div class="list-row"><div>${monthLabel(p.month)}</div><div class="row"><b class="num">${eur(p.amount)}</b><button class="ghost" data-act="salEdit" data-id="${p.id}">Modifier</button></div></div>`).join('') : empty('Aucun salaire enregistré.')}</div></div>`;
+  return h;
+};
+
+VIEWS.mois = () => {
+  const k = nowMonth(), s = db.settings, envs = activeEnvs(), done = db.movements.filter(m => m.ritual === k), salaryDone = db.salaries.some(x => x.month === k);
+  let h = head('Ce mois-ci', `Répartition de ton salaire de ${monthLabel(k)}`);
+  if (done.length) {
+    const sum = done.reduce((a, m) => a + m.amount, 0);
+    return h + `<div class="banner good">✓ Versements de ${monthLabel(k)} validés : ${eur(sum)} répartis.</div><div class="card">${done.map(m => { const e = db.envelopes.find(x => x.id === m.envelopeId); return `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e?.color ?? '#999'}22">${esc(e?.emoji ?? '•')}</span>${esc(e?.name ?? 'Enveloppe supprimée')}</div><b class="num">${eur(m.amount)}</b></div>`; }).join('')}<div class="actions"><button class="danger" data-act="ritualUndo">Annuler la validation</button></div></div>`;
+  }
+  if (!envs.length) return h + empty('Crée d\'abord tes enveloppes pour répartir ton salaire. <a href="#enveloppes">Enveloppes</a>');
+  const planned = envs.reduce((a, e) => a + e.monthlyPlan, 0), living = s.salary - planned;
+  h += `<form id="ritual" class="card"><div class="list-row"><div class="env-head"><span class="emoji" style="background:var(--muted)">💶</span><div><b>Salaire</b><div class="muted">Réglable dans les réglages</div></div></div><b class="num" style="font-size:18px">${eur(s.salary)}</b></div>
+    <div class="list-row"><div class="env-head"><span class="emoji" style="background:var(--muted)">🛒</span><div><b>Vie courante</b><div class="muted">Ce qui reste une fois les versements faits</div></div></div><b class="num ${living < 0 ? 'bad' : ''}" id="living" style="font-size:18px">${eur(living)}</b></div>
+    ${envs.map(e => `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e.color}22">${esc(e.emoji)}</span><div><b>${esc(e.name)}</b><div class="muted">${ACCOUNTS[e.account]} · prévu ${eur(e.monthlyPlan)}</div></div></div><input name="env_${e.id}" inputmode="decimal" aria-label="Versement ${esc(e.name)}" value="${toInput(e.monthlyPlan)}" style="width:130px;text-align:right" data-plan></div>`).join('')}
+    <div class="list-row"><label class="row" style="font-size:14px"><input type="checkbox" name="salary" ${salaryDone ? 'disabled' : 'checked'}> ${salaryDone ? 'Salaire du mois déjà enregistré' : `Enregistrer aussi le salaire de ${eur(s.salary)} comme versé depuis le compte pro`}</label></div>
+    <div class="actions"><button class="primary">Valider les versements du mois</button></div></form>`;
+  return h;
+};
+
+VIEWS.pea = () => {
+  const s = db.settings, t = peaTotals(), gain = t.value - t.invested, gp = t.invested ? gain / t.invested * 100 : 0;
+  let h = head('PEA', 'Total versé, valeur actuelle et répartition', `<button class="primary" data-act="lineNew">+ Ligne</button>`);
+  let countdown = `<span class="muted">Indique la date d'ouverture dans les <a href="#reglages">réglages</a>.</span>`;
+  if (s.peaOpenedAt) {
+    const open = new Date(s.peaOpenedAt + 'T12:00'), five = new Date(open); five.setFullYear(open.getFullYear() + 5);
+    const days = Math.ceil((five - new Date()) / 864e5);
+    countdown = days <= 0 ? `<span class="good">✓ Plus de 5 ans depuis le ${frDate(s.peaOpenedAt)} : avantage fiscal acquis.</span>` : `<b class="num">${Math.floor(days / 365)} an${Math.floor(days / 365) > 1 ? 's' : ''} et ${Math.floor((days % 365) / 30.44)} mois</b> avant les 5 ans (le ${frDate(iso(five))}). Ouvert le ${frDate(s.peaOpenedAt)}.`;
+  }
+  h += `<div class="grid g3">${stat('Total versé', eur0(t.invested))}${stat('Valeur actuelle', eur0(t.value))}${stat('Plus-value', `${gain >= 0 ? '+' : '−'} ${eur0(Math.abs(gain))}`, `${gain >= 0 ? '+' : ''}${pct(gp)}`, gain >= 0 ? 'good' : 'bad')}</div>`;
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Compte à rebours fiscal</h2></div></div>${countdown}</div>`;
+  const lines = db.peaLines.map((l, i) => ({ ...l, color: COLORS[i % COLORS.length] }));
+  h += `<div class="grid g2"><div class="card"><div class="card-head"><div><h2>Lignes</h2><p>Mets à jour la valeur de temps en temps</p></div></div>${lines.length ? lines.map(l => { const g = l.currentValue - l.invested; return `<div class="list-row"><div class="env-head"><span class="dot" style="background:${l.color}"></span><div><b>${esc(l.name)}</b><div class="muted">Versé ${eur0(l.invested)} · maj ${frDate(l.updatedAt)}</div></div></div><div class="row"><div style="text-align:right"><b class="num">${eur0(l.currentValue)}</b><div class="muted ${g >= 0 ? 'good' : 'bad'}">${g >= 0 ? '+' : '−'} ${eur0(Math.abs(g))}</div></div><button class="ghost" data-act="lineEdit" data-id="${l.id}">Modifier</button></div></div>`; }).join('') : empty('Ajoute tes lignes : ETF Monde, Émergents…')}</div>
+    <div class="card"><div class="card-head"><div><h2>Répartition</h2><p>Selon la valeur actuelle</p></div></div>${lines.length ? `<div class="row" style="gap:20px;align-items:center">${donut(lines.map(l => ({ value: l.currentValue, color: l.color })))}<div class="legend" style="flex-direction:column;gap:6px">${lines.map(l => `<span><i class="dot" style="background:${l.color}"></i>${esc(l.name)} · ${pct(l.currentValue / (t.value || 1) * 100)}</span>`).join('')}</div></div>` : empty('Rien à afficher.')}</div></div>`;
+  if (lines.length) h += `<p class="muted">La valeur du PEA sur le tableau de bord vient de ces lignes${peaEnvelope() ? ` (enveloppe « ${esc(peaEnvelope().name)} »)` : ''}. Les versements faits depuis « Ce mois-ci » s'ajoutent à l'enveloppe : pense à reporter le montant investi dans la bonne ligne.</p>`;
+  return h;
+};
+
+VIEWS.projections = () => {
+  // Valeurs proposées depuis le PEA tant que l'utilisateur n'a pas lancé son propre calcul.
+  const p = ui.proj || { monthly: peaEnvelope()?.monthlyPlan ?? 50000, years: 15, rate: 7, start: db.peaLines.length ? peaTotals().value : 0 };
+  const pts = project(p.monthly, p.years, p.rate, p.start), last = pts.at(-1);
+  let h = head('Projections', 'Simulateur de versements réguliers sur le PEA');
+  h += `<form id="proj" class="card" style="margin-bottom:14px"><div class="form g4"><label class="f">Versement mensuel (€)<input name="monthly" inputmode="decimal" value="${toInput(p.monthly)}"></label><label class="f">Durée (années)<input name="years" inputmode="numeric" value="${p.years}"></label><label class="f">Rendement annuel (%)<input name="rate" inputmode="decimal" value="${String(p.rate).replace('.', ',')}"></label><label class="f">Capital de départ (€)<input name="start" inputmode="decimal" value="${toInput(p.start)}"></label></div><div class="actions"><button class="primary">Calculer</button></div></form>`;
+  h += `<div class="grid g3">${stat('Capital final', eur0(last.capital), `dans ${p.years} an${p.years > 1 ? 's' : ''}`, 'good')}${stat('Total versé', eur0(last.invested))}${stat('Gains', eur0(last.capital - last.invested), `${pct(last.invested ? (last.capital - last.invested) / last.invested * 100 : 0)} du versé`)}</div>`;
+  h += `<div class="card"><div class="card-head"><div><h2>Capital versé et capital final</h2><p>Rendement constant hypothétique, avant fiscalité. Les marchés ne montent pas en ligne droite.</p></div><div class="legend"><span><i class="dot" style="background:var(--text-3)"></i>Versé</span><span><i class="dot" style="background:#10b981"></i>Capital</span></div></div>${lineChart([{ name: 'Versé', color: 'var(--text-3)', values: pts.map(x => x.invested) }, { name: 'Capital', color: '#10b981', values: pts.map(x => x.capital) }], pts.map(x => `${x.year} an${x.year > 1 ? 's' : ''}`), { area: true, height: 260 })}</div>`;
+  return h;
+};
+
+VIEWS.reglages = () => {
+  const s = db.settings, n = v => String(v).replace('.', ',');
+  return head('Réglages', 'Taux, salaire, seuils et sauvegarde') + `<form id="settings" class="card" style="margin-bottom:14px"><div class="form">
+    <label class="f">URSSAF + CFP (% du CA HT)<input name="urssafRate" inputmode="decimal" value="${n(s.urssafRate)}"></label>
+    <label class="f">Provision impôt (% du CA HT)<input name="taxRate" inputmode="decimal" value="${n(s.taxRate)}"></label>
+    <label class="f">TVA facturée (%)<input name="tvaRate" inputmode="decimal" value="${n(s.tvaRate)}"><span class="hint">0 si tu es en franchise de TVA</span></label>
+    <label class="f">Salaire mensuel (€)<input name="salary" inputmode="decimal" value="${toInput(s.salary)}"></label>
+    <label class="f">Déjà sur le compte pro au départ (€)<input name="proOpening" inputmode="decimal" value="${toInput(s.proOpening)}"><span class="hint">Pour un tampon juste dès le début</span></label>
+    <label class="f">Date d'ouverture du PEA<input name="peaOpenedAt" type="date" value="${esc(s.peaOpenedAt)}"></label>
+    <label class="f">Seuil majoré de TVA (€)<input name="tvaThreshold" inputmode="decimal" value="${toInput(s.tvaThreshold)}"></label>
+    <label class="f">Plafond micro BNC (€)<input name="microCap" inputmode="decimal" value="${toInput(s.microCap)}"></label>
+    <label class="f">Thème<select name="theme">${[['system', 'Comme le système'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, l]) => `<option value="${k}" ${s.theme === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+  </div><p class="muted">Les nouveaux taux s'appliquent aux prochains encaissements. Ceux déjà saisis gardent les leurs.</p><div class="actions"><button class="primary">Enregistrer</button></div></form>
+  <div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Sauvegarde</h2><p>Tes données restent dans ce navigateur, sur cet ordinateur. Exporte une copie au moins une fois par mois.</p></div></div>
+    <div class="row"><button class="primary" data-act="exportJSON">Exporter (JSON)</button><label class="btn">Importer un fichier<input id="importFile" type="file" accept=".json,application/json" hidden></label><button data-act="exportCSV">Exporter les mouvements (CSV)</button>${store.get(KEYS.legacy) && !demo ? `<button data-act="importLegacy">Importer l'ancien outil</button>` : ''}</div>
+    <p class="muted" style="margin-bottom:0">L'import accepte une sauvegarde de cette app ou de l'ancien outil, et remplace les données actuelles.</p></div>
+  <div class="card"><div class="card-head"><div><h2>Données d'exemple</h2><p>${demo ? 'Tu es en mode démo.' : 'Pour voir l\'app remplie, sans toucher à tes données.'}</p></div></div><div class="row">${demo ? `<button class="primary" data-act="demoOff">Revenir à mes données</button><button data-act="demoReset">Réinitialiser la démo</button>` : `<button data-act="demoOn">Activer la démo</button>`}${demo ? '' : `<button class="danger" data-act="wipe">Tout effacer</button>`}</div></div>`;
+};
+
+// ---------- Fenêtres de saisie ----------
+let dlgSubmit = null;
+function openDialog(title, body, onSubmit, extra = '') {
+  $('#dlgHost').innerHTML = `<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT">${title}</h2><form id="dlgForm" novalidate>${body}<p class="bad" id="dlgErr" role="alert" style="font-size:13px;margin:10px 0 0" hidden></p><div class="actions">${extra}<button type="button" data-act="dlgClose">Annuler</button><button class="primary">Enregistrer</button></div></form></dialog>`;
+  dlgSubmit = onSubmit; $('#dlg').showModal();
+  $('#dlg').addEventListener('close', () => { $('#dlgHost').innerHTML = ''; dlgSubmit = null; });
+}
+const closeDialog = () => $('#dlg')?.close();
+const fail = msg => { const e = $('#dlgErr'); e.textContent = msg; e.hidden = false; return false; };
+const money = (v, { required = false, min = 0 } = {}) => { const t = String(v ?? '').trim(); if (!t) return required ? undefined : null; const c = parseMoney(t); return c === null || c < min ? undefined : c; };
+
+function envDialog(e) {
+  const c = e?.color ?? COLORS[db.envelopes.length % COLORS.length];
+  openDialog(e ? 'Modifier l\'enveloppe' : 'Nouvelle enveloppe', `<div class="form">
+    <label class="f full">Nom<input name="name" required value="${esc(e?.name)}" placeholder="Voyage, épargne de sécurité…"></label>
+    <label class="f">Compte<select name="account">${Object.entries(ACCOUNTS).map(([k, l]) => `<option value="${k}" ${e?.account === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="f">Emoji<input name="emoji" value="${esc(e?.emoji ?? '💰')}" maxlength="4"></label>
+    <label class="f">Montant cible (€)<input name="target" inputmode="decimal" value="${toInput(e?.target)}" placeholder="Aucun"><span class="hint">Vide pour une enveloppe sans plafond</span></label>
+    <label class="f">Date cible<input name="targetDate" type="month" value="${esc(e?.targetDate ?? '')}"></label>
+    <label class="f">Versement mensuel prévu (€)<input name="monthlyPlan" inputmode="decimal" value="${toInput(e?.monthlyPlan ?? 0)}"></label>
+    <div class="f full">Couleur<div class="swatches">${COLORS.map(x => `<label><input type="radio" name="color" value="${x}" ${x === c ? 'checked' : ''} aria-label="Couleur ${x}"><i style="background:${x}"></i></label>`).join('')}</div></div></div>`, v => {
+    const target = money(v.target), monthlyPlan = money(v.monthlyPlan) ?? 0;
+    if (!v.name.trim()) return fail('Donne un nom à l\'enveloppe.');
+    if (target === undefined || target === 0) return fail('Montant cible illisible : laisse vide ou mets un montant positif.');
+    if (monthlyPlan === undefined) return fail('Versement prévu illisible.');
+    const data = { name: v.name.trim(), account: v.account, emoji: v.emoji.trim() || '💰', target, targetDate: v.targetDate || null, monthlyPlan, color: v.color || c };
+    if (e) Object.assign(e, data); else db.envelopes.push({ id: uid(), ...data, archived: false, order: db.envelopes.length, createdAt: today() });
+    return true;
+  }, e ? `<button type="button" class="danger" data-act="envDel" data-id="${e.id}" style="margin-right:auto">Supprimer</button>` : '');
+}
+function moveDialog(env, m) {
+  openDialog(`${m ? 'Modifier le mouvement' : 'Mouvement'} · ${esc(env.name)}`, `<div class="form">
+    <label class="f">Type<select name="type">${Object.entries(MOVE_TYPES).map(([k, l]) => `<option value="${k}" ${m?.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="f">Date<input name="date" type="date" value="${m?.date ?? today()}" required></label>
+    <label class="f full">Montant (€)<input name="amount" inputmode="decimal" required value="${toInput(m?.amount)}" placeholder="${toInput(env.monthlyPlan || 10000)}" autofocus></label>
+    <label class="f full">Note (facultatif)<input name="note" value="${esc(m?.note)}"></label></div>`, v => {
+    const amount = money(v.amount, { required: true, min: 1 });
+    if (amount == null) return fail('Indique un montant positif.');
+    if (!v.date) return fail('Indique une date.');
+    // Solde disponible sans le mouvement en cours de modification.
+    const others = balanceOf(movesOf(env.id).filter(x => x !== m));
+    if (v.type === 'retrait' && amount > others) return fail(`L'enveloppe ne contient que ${eur(others)}.`);
+    const data = { date: v.date, type: v.type, amount, note: v.note.trim() };
+    if (m) Object.assign(m, data); else db.movements.push({ id: uid(), envelopeId: env.id, ...data });
+    return true;
+  }, m ? `<button type="button" class="danger" data-act="moveDel" data-id="${m.id}" style="margin-right:auto">Supprimer</button>` : '');
+}
+function incomeDialog(i) {
+  const rate = i ? i.tvaRate : db.settings.tvaRate;
+  openDialog(i ? 'Modifier l\'encaissement' : 'Nouvel encaissement', `<div class="form">
+    <label class="f">Date d'encaissement<input name="date" type="date" value="${i?.date ?? today()}" required></label>
+    <label class="f">Montant reçu TTC (€)<input name="amount" inputmode="decimal" value="${i ? toInput(splitIncome(i).ttc) : ''}" required placeholder="7 920,00" autofocus data-ttc="${rate}"><span class="hint" id="htHint">${i ? `soit ${eur(splitIncome(i).ht)} HT` : rate ? `TVA ${pct(rate)} déduite automatiquement` : 'Franchise de TVA : TTC = HT'}</span></label>
+    <label class="f full">Client<input name="client" value="${esc(i?.client)}"></label></div>
+    <p class="muted">${i ? `Taux conservés : TVA ${pct(i.tvaRate)}, URSSAF ${pct(i.urssafRate)}, impôt ${pct(i.taxRate)}.` : `Taux appliqués : TVA ${pct(db.settings.tvaRate)}, URSSAF ${pct(db.settings.urssafRate)}, impôt ${pct(db.settings.taxRate)}.`}</p>`, v => {
+    const amountTTC = money(v.amount, { required: true, min: 1 });
+    if (amountTTC == null) return fail('Indique le montant reçu TTC, positif.');
+    if (!v.date) return fail('Indique une date.');
+    if (i) { delete i.amountHT; Object.assign(i, { date: v.date, amountTTC, client: v.client.trim() }); }
+    else { const s = db.settings; db.incomes.push({ id: uid(), date: v.date, amountTTC, client: v.client.trim(), tvaRate: s.tvaRate, urssafRate: s.urssafRate, taxRate: s.taxRate }); ui.year = +v.date.slice(0, 4); }
+    return true;
+  }, i ? `<button type="button" class="danger" data-act="incomeDel" data-id="${i.id}" style="margin-right:auto">Supprimer</button>` : '');
+}
+function payDialog(p) {
+  openDialog(p ? 'Modifier le paiement' : 'Paiement effectué', `<div class="form">
+    <label class="f">Organisme<select name="kind">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${p?.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="f">Date<input name="date" type="date" value="${p?.date ?? today()}"></label>
+    <label class="f">Montant (€)<input name="amount" inputmode="decimal" required autofocus value="${toInput(p?.amount)}"></label>
+    <label class="f">Note<input name="note" placeholder="T3 2026…" value="${esc(p?.note)}"></label></div>`, v => {
+    const amount = money(v.amount, { required: true, min: 1 });
+    if (amount == null) return fail('Indique un montant positif.');
+    const data = { kind: v.kind, date: v.date || today(), amount, note: v.note.trim() };
+    if (p) Object.assign(p, data); else db.provisionPayments.push({ id: uid(), ...data });
+    return true;
+  }, p ? `<button type="button" class="danger" data-act="payDel" data-id="${p.id}" style="margin-right:auto">Supprimer</button>` : '');
+}
+function salDialog(p) {
+  openDialog(p ? 'Modifier le salaire' : 'Salaire versé', `<div class="form"><label class="f">Mois<input name="month" type="month" value="${p?.month ?? nowMonth()}"></label><label class="f">Montant (€)<input name="amount" inputmode="decimal" value="${toInput(p?.amount ?? db.settings.salary)}"></label></div>`, v => {
+    const amount = money(v.amount, { required: true, min: 1 });
+    if (amount == null || !v.month) return fail('Indique un mois et un montant positif.');
+    if (p) Object.assign(p, { month: v.month, amount }); else db.salaries.push({ id: uid(), month: v.month, amount });
+    return true;
+  }, p ? `<button type="button" class="danger" data-act="salDel" data-id="${p.id}" style="margin-right:auto">Supprimer</button>` : '');
+}
+function lineDialog(l) {
+  openDialog(l ? 'Modifier la ligne' : 'Nouvelle ligne', `<div class="form">
+    <label class="f full">Nom<input name="name" value="${esc(l?.name)}" placeholder="ETF Monde" required></label>
+    <label class="f">Total versé (€)<input name="invested" inputmode="decimal" value="${toInput(l?.invested)}"></label>
+    <label class="f">Valeur actuelle (€)<input name="value" inputmode="decimal" value="${toInput(l?.currentValue)}"></label></div>`, v => {
+    const invested = money(v.invested) ?? 0, value = money(v.value) ?? 0;
+    if (!v.name.trim()) return fail('Donne un nom à la ligne.');
+    if (invested === undefined || value === undefined) return fail('Montant illisible.');
+    const data = { name: v.name.trim(), invested, currentValue: value, updatedAt: today() };
+    if (l) Object.assign(l, data); else db.peaLines.push({ id: uid(), ...data });
+    return true;
+  }, l ? `<button type="button" class="danger" data-act="lineDel" data-id="${l.id}" style="margin-right:auto">Supprimer</button>` : '');
+}
+
+// ---------- Sauvegarde et démo ----------
+// Dans un artefact, un lien de téléchargement est bloqué : on passe par la capacité « downloads ».
+async function download(name, content, type) {
+  const dl = window.claude?.use ? await window.claude.use('downloads') : null;
+  if (dl) {
+    try { await dl.save({ filename: name, data: content }); return true; }
+    catch (e) { if (e?.code !== 'declined') toast('Téléchargement impossible ici. Ouvre la page dans un navigateur sur ordinateur.'); return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return true;
+}
+const csvCell = v => { let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+function exportCSV() {
+  const name = id => db.envelopes.find(e => e.id === id)?.name ?? '';
+  const rows = db.movements.slice().sort((a, b) => a.date.localeCompare(b.date)).map(m => [frDate(m.date), csvCell(name(m.envelopeId)), MOVE_TYPES[m.type], (signed(m) / 100).toFixed(2).replace('.', ','), csvCell(m.note)].join(';'));
+  download(`mouvements-${today()}.csv`, '﻿' + ['Date;Enveloppe;Type;Montant;Note', ...rows].join('\r\n'), 'text/csv');
+}
+// Convertit les données de l'ancien outil (encaissements TTC, portefeuilles) au nouveau format.
+function fromLegacy(d) {
+  const out = EMPTY(), s = d.settings || {};
+  out.settings.urssafRate = s.urssafRate ?? out.settings.urssafRate;
+  out.incomes = (d.encs || []).map(e => { const tva = e.rates?.tva ?? 20; return { id: uid(), date: e.date, client: e.client || '', amountTTC: e.ttc, tvaRate: tva, urssafRate: e.rates?.urssaf ?? out.settings.urssafRate, taxRate: out.settings.taxRate }; });
+  (d.wallets || []).forEach((w, i) => {
+    const id = uid();
+    out.envelopes.push({ id, name: w.name, account: 'autre', target: w.goal || null, targetDate: null, monthlyPlan: w.monthly || 0, color: COLORS[i % COLORS.length], emoji: '💰', archived: false, order: i, createdAt: (w.moves?.[0]?.date ?? today()) });
+    for (const m of w.moves || []) out.movements.push({ id: uid(), envelopeId: id, date: m.date, type: m.amount < 0 ? 'retrait' : 'versement', amount: Math.abs(m.amount), note: '' });
+  });
+  return out;
+}
+function importData(text) {
+  const d = JSON.parse(text);
+  if (d.v === 2) return { data: { ...EMPTY(), ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings } }, label: `${(d.incomes || []).length} encaissements, ${(d.envelopes || []).length} enveloppes` };
+  if (Array.isArray(d.encs)) return { data: fromLegacy(d), label: `ancien outil : ${d.encs.length} encaissements, ${(d.wallets || []).length} portefeuilles` };
+  throw new Error('format');
+}
+function demoData() {
+  const d = EMPTY(), y = new Date().getFullYear(), now = new Date().getMonth() + 1;
+  Object.assign(d.settings, { proOpening: 500000, peaOpenedAt: `${y - 2}-03-15` });
+  for (let m = 1; m <= now; m++) {
+    if (m !== 8) d.incomes.push({ id: uid(), date: `${y}-${pad(m)}-05`, client: m % 2 ? 'Studio Nord' : 'Agence Brume', amountTTC: 792000, tvaRate: 20, urssafRate: 25.8, taxRate: 10.5 });
+    if (m < now) d.salaries.push({ id: uid(), month: `${y}-${pad(m)}`, amount: 380000 });
+  }
+  d.provisionPayments.push({ id: uid(), date: `${y}-04-30`, kind: 'urssaf', amount: 510840, note: 'T1' }, { id: uid(), date: `${y}-07-31`, kind: 'urssaf', amount: 510840, note: 'T2' }, { id: uid(), date: `${y}-10-31`, kind: 'urssaf', amount: 340560, note: 'T3' });
+  const envs = [
+    { name: 'Épargne de sécurité', account: 'livretA', target: 1260000, targetDate: null, monthlyPlan: 60000, color: '#10b981', emoji: '🛟' },
+    { name: 'Voyage Amérique du Sud', account: 'ldds', target: 480000, targetDate: `${y + 1}-11`, monthlyPlan: 25000, color: '#f59e0b', emoji: '✈️' },
+    { name: 'Bourse', account: 'pea', target: null, targetDate: null, monthlyPlan: 70000, color: '#6366f1', emoji: '📈' },
+  ].map((e, i) => ({ id: uid(), ...e, archived: false, order: i, createdAt: `${y}-01-01` }));
+  d.envelopes = envs;
+  d.movements.push({ id: uid(), envelopeId: envs[0].id, date: `${y}-01-01`, type: 'versement', amount: 300000, note: 'Solde de départ' }, { id: uid(), envelopeId: envs[0].id, date: `${y}-01-02`, type: 'interets', amount: 7200, note: 'Intérêts' });
+  for (let m = 1; m < now; m++) for (const e of envs) if (!(m === 8 && e.account === 'ldds')) d.movements.push({ id: uid(), envelopeId: e.id, date: `${y}-${pad(m)}-01`, type: 'versement', amount: e.monthlyPlan, note: '' });
+  d.peaLines.push({ id: uid(), name: 'ETF Monde', invested: 600000, currentValue: 662000, updatedAt: today() }, { id: uid(), name: 'ETF Émergents', invested: 170000, currentValue: 176500, updatedAt: today() });
+  return d;
+}
+
+// ---------- Événements ----------
+// Les confirmations se font dans la page : les boîtes natives du navigateur sont bloquées dans un artefact claude.ai.
+function ask(message, ok = 'Confirmer') {
+  return new Promise(resolve => {
+    $('#askHost').innerHTML = `<dialog id="askDlg" aria-labelledby="askT"><h2 id="askT">Confirmer</h2><p style="margin:0">${esc(message)}</p><div class="actions"><button type="button" value="no">Annuler</button><button type="button" class="primary" value="yes">${esc(ok)}</button></div></dialog>`;
+    const d = $('#askDlg'); let answer = false;
+    d.addEventListener('click', e => { const b = e.target.closest('button[value]'); if (b) { answer = b.value === 'yes'; d.close(); } });
+    d.addEventListener('close', () => { $('#askHost').innerHTML = ''; resolve(answer); });
+    d.showModal(); d.querySelector('[value="yes"]').focus();
+  });
+}
+let toastT;
+function toast(t) { document.querySelector('.toast')?.remove(); const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t; document.body.append(el); clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 3200); }
+const byId = (list, id) => list.find(x => x.id === id);
+const commit = msg => { save(); render(); if (msg) toast(msg); };
+const actions = {
+  dlgClose: closeDialog,
+  envNew: () => envDialog(null),
+  envEdit: t => envDialog(byId(db.envelopes, t.dataset.id)),
+  envArchive: t => { const e = byId(db.envelopes, t.dataset.id); e.archived = !e.archived; commit(e.archived ? 'Enveloppe archivée.' : 'Enveloppe désarchivée.'); },
+  envDel: async t => { const e = byId(db.envelopes, t.dataset.id), n = movesOf(e.id).length; if (await ask(`Supprimer « ${e.name} »${n ? ` et ses ${n} mouvement${n > 1 ? 's' : ''}` : ''} ? C'est définitif. Pour la garder sans la voir, archive-la plutôt.`, 'Supprimer')) { db.envelopes = db.envelopes.filter(x => x !== e); db.movements = db.movements.filter(m => m.envelopeId !== e.id); closeDialog(); commit('Enveloppe supprimée.'); } },
+  moveNew: t => moveDialog(byId(db.envelopes, t.dataset.id), null),
+  moveEdit: t => { const m = byId(db.movements, t.dataset.id); moveDialog(byId(db.envelopes, m.envelopeId), m); },
+  moveDel: async t => { if (await ask('Supprimer ce mouvement ?', 'Supprimer')) { db.movements = db.movements.filter(m => m.id !== t.dataset.id); closeDialog(); commit('Mouvement supprimé.'); } },
+  toggleHist: t => { ui.open = ui.open === t.dataset.id ? null : t.dataset.id; render(); },
+  incomeNew: () => incomeDialog(null),
+  incomeEdit: t => incomeDialog(byId(db.incomes, t.dataset.id)),
+  incomeDel: async t => { if (await ask('Supprimer cet encaissement ?', 'Supprimer')) { db.incomes = db.incomes.filter(i => i.id !== t.dataset.id); closeDialog(); commit('Encaissement supprimé.'); } },
+  payNew: () => payDialog(null),
+  payEdit: t => payDialog(byId(db.provisionPayments, t.dataset.id)),
+  payDel: async t => { if (await ask('Supprimer ce paiement ?', 'Supprimer')) { db.provisionPayments = db.provisionPayments.filter(p => p.id !== t.dataset.id); closeDialog(); commit('Paiement supprimé.'); } },
+  salNew: () => salDialog(null),
+  salEdit: t => salDialog(byId(db.salaries, t.dataset.id)),
+  salDel: async t => { if (await ask('Supprimer ce salaire ?', 'Supprimer')) { db.salaries = db.salaries.filter(p => p.id !== t.dataset.id); closeDialog(); commit('Salaire supprimé.'); } },
+  yearPrev: () => { ui.year--; render(); }, yearNext: () => { ui.year++; render(); },
+  ritualUndo: async () => { const k = nowMonth(); if (await ask(`Annuler les versements de ${monthLabel(k)} ? Le salaire enregistré avec reste en place.`)) { db.movements = db.movements.filter(m => m.ritual !== k); commit('Validation annulée.'); } },
+  lineNew: () => lineDialog(null),
+  lineEdit: t => lineDialog(byId(db.peaLines, t.dataset.id)),
+  lineDel: async t => { if (await ask('Supprimer cette ligne ?', 'Supprimer')) { db.peaLines = db.peaLines.filter(l => l.id !== t.dataset.id); closeDialog(); commit('Ligne supprimée.'); } },
+  exportJSON: async () => { if (await download(`ma-poche-${today()}.json`, JSON.stringify(db, null, 2), 'application/json')) toast('Sauvegarde téléchargée.'); },
+  exportCSV,
+  importLegacy: async () => { try { const d = importData(store.get(KEYS.legacy)); if (await ask(`Importer l'${d.label} ? Les données actuelles seront remplacées.`)) { db = d.data; commit('Ancien outil importé.'); } } catch (e) { toast('Impossible de lire les données de l\'ancien outil.'); } },
+  demoOn: () => { store.set(KEYS.mode, 'demo'); location.reload(); },
+  demoOff: () => { store.set(KEYS.mode, 'real'); location.reload(); },
+  demoReset: () => { db = demoData(); commit('Démo réinitialisée.'); },
+  wipe: async () => { if (await ask('Effacer toutes tes données dans ce navigateur ? Sans sauvegarde, c\'est définitif.', 'Tout effacer')) { db = EMPTY(); commit('Données effacées.'); } },
+};
+document.addEventListener('click', ev => { const t = ev.target.closest('[data-act]'); if (t && actions[t.dataset.act]) { ev.preventDefault(); actions[t.dataset.act](t); } });
 document.addEventListener('submit', ev => {
   ev.preventDefault();
   const f = ev.target, v = Object.fromEntries(new FormData(f));
-  if (f.id === 'entry') {
-    const ttc = parseMoney(v.ttc);
-    if (!ttc || !/^\d{4}-\d{2}-\d{2}$/.test(v.date)) { if (ui.add) ui.add = { date: v.date, ttc: v.ttc, client: v.client }; ui.notice = { kind: 'bad', text: 'Vérifie la date et le montant.' }; return render(); }
-    const old = ui.editId && db.encs.find(x => x.id === ui.editId);
-    const e = old ? Object.assign(old, { date: v.date, ttc, client: v.client.trim() }) : { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: v.date, ttc, client: v.client.trim(), rates: { tva: db.settings.tvaOn ? db.settings.tvaRate : 0, urssaf: db.settings.urssafRate } };
-    if (!old) db.encs.push(e);
-    save(); ui.editId = null; ui.add = null; ui.y = +v.date.slice(0, 4); ui.m = +v.date.slice(5, 7);
-    const c = split(calc(e), taxFor(ui.y).rate);
-    ui.notice = { kind: 'good', text: `${old ? 'Modifié' : 'Ajouté'} : ${eur(c.moi)} pour toi, une fois l'URSSAF, ${c.tva ? 'la TVA et ' : ''}les impôts mis de côté.` };
-  } else if (f.id === 'params') {
-    const pct = x => { const n = parseNum(x); return n !== null && n >= 0 && n < 100 ? n : null; };
-    const old = db.settings.bareme, bareme = old.map(([top], i) => [top === null ? null : parseNum(v[`top${i}`]), pct(v[`rate${i}`])]);
-    const asc = bareme.slice(0, -1).every(([t, r], i, a) => t > 0 && r !== null && (!i || t > a[i - 1][0])) && bareme[bareme.length - 1][1] !== null;
-    const r = { urssafRate: pct(v.urssafRate), abattement: pct(v.abattement), tvaRate: v.tvaOn ? pct(v.tvaRate) : db.settings.tvaRate, decoteSeul: parseNum(v.decoteSeul), decoteCouple: parseNum(v.decoteCouple) };
-    if (Object.values(r).includes(null) || r.decoteSeul < 0 || r.decoteCouple < 0 || !asc) ui.notice = { kind: 'bad', text: 'Un paramètre est invalide. Vérifie les taux et que les tranches du barème vont en augmentant.' };
-    else { Object.assign(db.settings, r, { bareme, activite: v.activite, vl: !!v.vl, tvaOn: !!v.tvaOn, configured: true }); save(); ui.notice = { kind: 'good', text: 'Paramètres enregistrés.' }; }
-  } else if (f.id === 'extra') {
-    const key = `${ui.y}-${pad(ui.m)}`, raw = String(v.amount).trim(), a = raw ? parseMoney(raw) : 0;
-    if (a === null || a < 0) ui.notice = { kind: 'bad', text: 'Indique un montant positif, ou laisse vide.' };
-    else { db.extras = (db.extras || []).filter(x => x.month !== key); if (a) db.extras.push({ month: key, amount: a }); save(); ui.notice = { kind: 'good', text: 'Dépenses du mois enregistrées.' }; }
-  } else if (f.id === 'budget') {
-    const rows = readBudgetForm().filter(x => x.label.trim() || String(x.amount).trim());
-    const clean = rows.map(x => ({ label: x.label.trim(), amount: String(x.amount).trim() ? parseMoney(x.amount) : 0 }));
-    if (clean.some(x => !x.label || x.amount === null || x.amount < 0)) ui.notice = { kind: 'bad', text: 'Chaque ligne a besoin d\'un nom et d\'un montant positif.' };
-    else { db.budget = clean; save(); ui.budgetDraft = null; ui.notice = { kind: 'good', text: 'Charges enregistrées.' }; }
-  } else if (f.id === 'fiscal') {
-    const vals = Object.fromEntries(FIELDS.map(([k]) => [k, parseNum(v[k])])), taux = String(v.taux).trim() ? parseNum(v.taux) : null, caHT = String(v.caHT).trim() ? parseNum(v.caHT) : null;
-    if (!(vals.parts >= 1) || FIELDS.some(([k]) => !(vals[k] >= 0)) || (String(v.taux).trim() && (taux === null || taux < 0 || taux >= 100)) || (String(v.caHT).trim() && (caHT === null || caHT < 0))) ui.notice = { kind: 'bad', text: 'Vérifie les montants (au moins 1 part, pas de valeur négative).' };
-    else { (db.fiscal ||= {})[ui.y] = { ...vals, couple: v.couple === '1', taux, caHT, saved: true }; save(); ui.fiscalEdit = false; ui.notice = { kind: 'good', text: 'Situation enregistrée.' }; }
+  if (f.id === 'dlgForm') { if (dlgSubmit && dlgSubmit(v) === true) { closeDialog(); commit('Enregistré.'); } return; }
+  if (f.id === 'settings') {
+    const pctOk = x => { const n = parseNum(x); return n !== null && n >= 0 && n < 100 ? n : null; };
+    const r = { urssafRate: pctOk(v.urssafRate), taxRate: pctOk(v.taxRate), tvaRate: pctOk(v.tvaRate), salary: money(v.salary), proOpening: money(v.proOpening, { min: -1e12 }), tvaThreshold: money(v.tvaThreshold), microCap: money(v.microCap) };
+    const bad = Object.entries(r).find(([, x]) => x === null || x === undefined);
+    if (bad) return toast('Un réglage est vide ou illisible.');
+    Object.assign(db.settings, r, { peaOpenedAt: v.peaOpenedAt || '', theme: v.theme });
+    return commit('Réglages enregistrés.');
   }
-  render();
+  if (f.id === 'ritual') {
+    const k = nowMonth(), envs = activeEnvs(), amounts = envs.map(e => [e, money(v['env_' + e.id]) ?? 0]);
+    if (amounts.some(([, a]) => a === undefined)) return toast('Un montant est illisible.');
+    for (const [e, a] of amounts) if (a > 0) db.movements.push({ id: uid(), envelopeId: e.id, date: today(), type: 'versement', amount: a, note: `Versement de ${monthLabel(k)}`, ritual: k });
+    if (v.salary && !db.salaries.some(x => x.month === k)) db.salaries.push({ id: uid(), month: k, amount: db.settings.salary });
+    if (!amounts.some(([, a]) => a > 0)) return toast('Aucun montant à verser.');
+    return commit('Versements du mois validés.');
+  }
+  if (f.id === 'proj') {
+    const m = money(v.monthly) ?? 0, y = parseInt(v.years, 10), r = parseNum(v.rate), st = money(v.start) ?? 0;
+    if (m === undefined || st === undefined || !(y >= 1 && y <= 60) || r === null || r < -50 || r > 50) return toast('Vérifie les valeurs : durée de 1 à 60 ans, rendement entre −50 et 50 %.');
+    ui.proj = { monthly: m, years: y, rate: r, start: st }; render();
+  }
 });
+document.addEventListener('input', ev => {
+  if (ev.target.matches('[data-ttc]')) {
+    const c = parseMoney(ev.target.value), r = +ev.target.dataset.ttc, h = $('#htHint');
+    if (h) h.textContent = c > 0 ? `soit ${eur(htFromTtc(c, r))} HT${r ? ` et ${eur(c - htFromTtc(c, r))} de TVA` : ''}` : r ? `TVA ${pct(r)} déduite automatiquement` : 'Franchise de TVA : TTC = HT';
+    return;
+  }
+  // Vie courante recalculée en direct pendant qu'on ajuste les versements du mois.
+  if (!ev.target.matches('[data-plan]')) return;
+  const sum = [...document.querySelectorAll('[data-plan]')].reduce((a, i) => a + (parseMoney(i.value) || 0), 0), left = db.settings.salary - sum, el = $('#living');
+  el.textContent = eur(left); el.classList.toggle('bad', left < 0);
+});
+document.addEventListener('change', ev => {
+  if (ev.target.id !== 'importFile' || !ev.target.files[0]) return;
+  ev.target.files[0].text().then(async txt => {
+    try { const d = importData(txt); if (await ask(`Importer ce fichier (${d.label}) ? Les données actuelles seront remplacées.`)) { db = d.data; commit('Données importées.'); } }
+    catch (e) { toast("Ce fichier n'est pas une sauvegarde valide."); }
+    ev.target.value = '';
+  });
+});
+addEventListener('hashchange', () => { ui.open = null; render(); scrollTo(0, 0); });
+db = load();
+if (demo && !store.get(KEY)) save();
 render();
+setCloud('local');
+connectCloud();
+// Sur le site (http/https), un service worker garde une copie de l'app pour l'ouvrir hors ligne depuis le Dock.
+if (/^https?:$/.test(location.protocol || '') && typeof navigator !== 'undefined' && 'serviceWorker' in navigator && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>

@@ -7,134 +7,158 @@
 <style>
 :root {
   color-scheme: light;
-  --bg: #f4f4f7; --surface: #fff; --surface-2: #eeeef2; --line: #e8e8ed;
-  --text: #0a0a0f; --text-2: #5f5f6b; --accent: #0a0a0f; --accent-ink: #fff; --brand: #4f55f1; --brand-soft: #eceefe; --brand-ink: #2c2f9e;
-  --good-bg: #e4f6ec; --good-ink: #14613a; --bad-bg: #fde8e6; --bad-ink: #a3241f;
+  --bg: #fff; --page: #fbfbfa; --side: #f7f7f5; --hover: rgba(55,53,47,.06); --surface: #fff; --surface-2: rgba(55,53,47,.08); --callout: #f1f1ef;
+  --line: rgba(55,53,47,.09); --border: rgba(55,53,47,.16);
+  --text: #37352f; --text-2: rgba(55,53,47,.65); --text-3: rgba(55,53,47,.45);
+  --brand: #2383e2; --brand-hover: #0077d4; --brand-soft: #e7f3f8; --brand-ink: #1f6c9f;
+  --good-bg: #edf3ec; --good-ink: #346538; --bad-bg: #fdebec; --bad-ink: #9f2f2d;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-.wrap { max-width: 860px; margin: 0 auto; padding: 16px 20px 64px; }
-header { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 20px; }
-#gear { width: 40px; height: 40px; padding: 0; flex: none; display: grid; place-items: center; color: var(--text-2); }
-#gear[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
-.tabs { min-width: 0; overflow-x: auto; scrollbar-width: none; display: inline-flex; background: var(--surface-2); border-radius: 99px; padding: 4px; }
-.tabs button { flex: none; background: none; color: var(--text-2); padding: 7px 22px; }
-.tabs button[aria-current="page"] { background: var(--surface); color: var(--text); }
-button { font: inherit; font-weight: 600; border: 0; background: var(--surface-2); color: var(--text); border-radius: 99px; padding: 9px 16px; cursor: pointer; }
-button.primary { background: var(--accent); color: var(--accent-ink); }
-button.link { background: none; padding: 2px 4px; color: var(--text-2); text-decoration: underline; font-size: 13.5px; font-weight: 500; }
-button:focus-visible, input:focus-visible, summary:focus-visible, tr:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.btn { font-weight: 600; background: var(--surface-2); border-radius: 99px; padding: 9px 16px; cursor: pointer; display: inline-block; }
-.card { background: var(--surface); border-radius: 22px; padding: 22px; margin-bottom: 14px; }
-.nav { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; }
-.nav button { width: 38px; height: 38px; padding: 0; background: var(--surface); font-size: 18px; }
-.nav strong { min-width: 170px; text-align: center; font-size: 17px; }
-.label { color: var(--text-2); }
-.big { font-size: 42px; font-weight: 720; letter-spacing: -.03em; line-height: 1.12; font-variant-numeric: tabular-nums; }
-.mid { font-size: 32px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.lines { margin-top: 14px; font-size: 14px; color: var(--text-2); }
-.lines div { display: flex; justify-content: space-between; padding: 3px 0; font-variant-numeric: tabular-nums; }
-.muted { color: var(--text-2); font-size: 13.5px; }
-h2 { font-size: 16px; margin: 0 0 8px; letter-spacing: -.01em; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap-bg { background: var(--page); }
+.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+aside { background: var(--side); border-right: 1px solid var(--line); padding: 12px 8px; position: sticky; top: 0; height: 100vh; }
+.ws { display: flex; align-items: center; gap: 8px; padding: 6px 10px 14px; font-weight: 600; font-size: 14px; }
+.side-label { font-size: 12px; font-weight: 500; color: var(--text-3); padding: 14px 10px 4px; }
+.tabs button { box-shadow: none; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; color: var(--text-2); padding: 5px 10px; border-radius: 6px; font-weight: 500; font-size: 14px; margin-bottom: 1px; }
+.tabs button:hover { background: var(--hover); }
+.tabs button[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 600; }
+.tabs .ico { width: 20px; text-align: center; }
+.wrap { max-width: 860px; width: 100%; margin: 0 auto; padding: 56px 48px 96px; }
+.page-head { margin-bottom: 28px; }
+.page-head .emoji { font-size: 64px; line-height: 1; margin-bottom: 12px; }
+.page-head h1 { font-size: 40px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+button { font: inherit; font-weight: 500; border: 0; background: none; color: var(--text); border-radius: 6px; padding: 6px 12px; cursor: pointer; transition: background .12s; box-shadow: inset 0 0 0 1px var(--border); }
+button:hover { background: var(--hover); }
+button.primary { background: var(--brand); color: #fff; box-shadow: none; }
+button.primary:hover { background: var(--brand-hover); }
+button.link { box-shadow: none; padding: 2px 4px; color: var(--text-2); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; font-size: 14px; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, tr:focus-visible { outline: 2px solid rgba(35,131,226,.5); outline-offset: 1px; }
+.btn { font-weight: 500; border-radius: 6px; padding: 6px 12px; cursor: pointer; display: inline-block; box-shadow: inset 0 0 0 1px var(--border); }
+.btn:hover { background: var(--hover); }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15,15,15,.04); }
+.card h2 { font-size: 16px; font-weight: 600; border: 0; padding: 0; margin: 0 0 12px; }
+.group-label { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 36px 0 10px; display: flex; align-items: center; gap: 8px; }
+.group-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.page-head + .group-label, .banner + .group-label { margin-top: 0; }
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
+.wallet h2, dialog h2 { border: 0; padding: 0; }
+.row > h2 { border: 0; padding: 0; }
+.card > .row:first-child:has(> h2) { margin-bottom: 12px !important; }
+.wallet > .row:first-child:has(> div > h2) { border: 0; }
+.nav { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; }
+.nav button { width: 30px; height: 30px; padding: 0; font-size: 16px; color: var(--text-2); }
+.nav strong { font-size: 16px; font-weight: 600; }
+.nav-title { text-align: center; min-width: 170px; }
+.label { color: var(--text-2); font-size: 14px; }
+.big { font-size: 40px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.mid { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.lines { margin-top: 12px; font-size: 14px; color: var(--text-2); }
+.lines div { display: flex; justify-content: space-between; padding: 4px 0; font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-2); font-size: 14px; }
+.cashed { font-size: 13px; color: var(--text-3); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.nav-title .cashed { margin: 0; }
+.month-card { background: var(--callout); border-color: transparent; box-shadow: none; }
+.month-card .nav { justify-content: space-between; }
+.month-card .nav button { background: var(--bg); }
+.year-card { }
+.year-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.year-head strong { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.year-head .cashed { margin: 0; }
+.step-main { display: flex; gap: 12px; align-items: flex-start; }
+.num { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--surface-2); color: var(--text-2); flex: none; }
+.step-main .num { margin-top: 2px; background: var(--brand); color: #fff; }
+.owe { margin-top: 16px; }
+.owe-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.month-card .owe-row { border-color: rgba(55,53,47,.12); }
+.owe-txt { flex: 1; }
+.owe-txt span { display: block; font-size: 13px; color: var(--text-2); }
+.owe-row > b { font-weight: 600; }
+.owe-row.declare > b { color: var(--brand); }
+.owe-row.declare .owe-txt b::after { content: ' · info'; font-weight: 400; color: var(--text-3); font-size: 12px; }
+.add-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+.add-btn { background: var(--bg); font-size: 14px; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-th { color: var(--text-2); font-weight: 500; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th + th, td + td { border-left: 1px solid var(--line); }
+th { color: var(--text-2); font-weight: 400; font-size: 13px; }
 .n { text-align: right; font-variant-numeric: tabular-nums; }
-tfoot td { font-weight: 680; border-bottom: 0; }
+tfoot td { border-bottom: 0; font-weight: 500; }
+tfoot td:first-child { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 tbody tr[data-act] { cursor: pointer; }
-tbody tr[data-act]:hover { background: var(--bg); }
+tbody tr[data-act]:hover { background: var(--hover); }
 tr.sel { background: var(--brand-soft); }
-.strong { font-weight: 680; }
+.strong { font-weight: 600; }
 form.entry { display: grid; grid-template-columns: 160px 1fr 1.4fr auto; gap: 10px; align-items: end; }
-label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: var(--text-2); }
-select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid transparent; border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
-input { font: inherit; color: var(--text); background: var(--bg); border: 1px solid transparent; border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
+input, select { font: inherit; font-size: 14px; color: var(--text); background: var(--bg); border: 0; box-shadow: inset 0 0 0 1px var(--border); border-radius: 6px; padding: 7px 10px; width: 100%; min-width: 0; }
+input::placeholder { color: var(--text-3); }
+input[type=checkbox] { width: auto; margin-top: 4px; box-shadow: none; accent-color: var(--brand); }
 .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
 #fiscal { align-items: start; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.saved div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
-.saved div:first-child { border-top: 0; }
-.saved span { color: var(--text-2); }
-.saved b { font-weight: 620; font-variant-numeric: tabular-nums; text-align: right; }
-.month-card { background: #15151f; color: #fff; }
-.month-card .nav { justify-content: space-between; margin-bottom: 18px; }
-.month-card .nav button { background: rgba(255,255,255,.14); color: #fff; }
-.month-card .label, .month-card .lines, .month-card .muted, .month-card button.link { color: #c9c9d6; }
-.year-title { margin: 24px 0 10px; font-size: 18px; }
-.year-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 14px; }
-.year-head strong { font-size: 17px; }
-.year-head .cashed { margin: 0; }
-.budget-row { display: grid; grid-template-columns: 1fr 130px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
-.dots { display: flex; gap: 6px; margin-top: 10px; }
-.dots i { width: 28px; height: 6px; border-radius: 3px; background: var(--surface-2); }
-.dots i.on { background: var(--brand); }
 .full { grid-column: 1 / -1; }
 label.c { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
-input[type=checkbox] { width: auto; margin-top: 3px; }
-.head-simple h1 { font-size: 22px; margin: 0 0 14px; }
-.month-card .lines .result { color: #fff; font-weight: 650; border-top: 1px solid rgba(255,255,255,.14); margin-top: 4px; padding-top: 8px; }
+.saved div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.saved div:first-child { border-top: 0; }
+.saved span { color: var(--text-2); }
+.saved b { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.budget-row { display: grid; grid-template-columns: 1fr 130px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
 .tax-row { display: grid; grid-template-columns: 1fr 120px 80px 16px; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 14px; color: var(--text-2); }
-[hidden] { display: none !important; }
-.short { display: none; }
-dialog { border: 0; border-radius: 22px; padding: 22px; width: min(460px, calc(100vw - 32px)); color: var(--text); }
-dialog::backdrop { background: rgba(10,10,15,.45); }
-dialog h2 { font-size: 19px; margin-bottom: 14px; }
+.dots { display: flex; gap: 6px; margin-top: 10px; }
+.dots i { width: 28px; height: 4px; border-radius: 2px; background: var(--surface-2); }
+.dots i.on { background: var(--brand); }
+.gauge { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin: 10px 0 6px; }
+.gauge i { display: block; height: 100%; background: var(--brand); border-radius: 3px; }
+.wallet { }
+.summary { background: var(--callout); border-color: transparent; box-shadow: none; }
+.banner { border-radius: 6px; padding: 10px 14px; margin-bottom: 18px; font-size: 14px; }
+.good { background: var(--good-bg); color: var(--good-ink); }
+.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.info { background: var(--callout); color: var(--text); }
+.info button.link { color: inherit; }
+.month { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-size: 14px; padding: 7px 10px; margin: 14px -10px 2px; background: var(--side); border-radius: 6px; flex-wrap: wrap; }
+.month:first-of-type { margin-top: 0; }
+.month + .entry-line { border-top: 0; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.entry-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.entry-line .amt { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+dialog { border: 0; border-radius: 10px; padding: 24px; width: min(460px, calc(100vw - 32px)); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(15,15,15,.18); }
+dialog::backdrop { background: rgba(15,15,15,.35); }
+dialog h2 { font-size: 18px; margin-bottom: 14px; }
 .entry-modal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
 .entry-modal .wide { grid-column: 1 / -1; }
-.owe { margin-top: 18px; border-radius: 16px; background: var(--bg); padding: 6px 14px; }
-.owe-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.owe-row:first-child { border-top: 0; }
-.owe-txt span { display: block; font-size: 13px; color: var(--text-2); }
-.owe-txt { flex: 1; }
-.num { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--surface-2); color: var(--text-2); flex: none; }
-.nav-title { text-align: center; }
-.nav-title .cashed { margin: 2px 0 0; }
-.cashed { font-size: 13px; color: var(--text-2); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-.month-card .cashed { color: #c9c9d6; }
-.step-main { display: flex; gap: 12px; align-items: flex-start; }
-.step-main .num { margin-top: 3px; background: var(--brand); color: #fff; }
-.owe-row.declare > b { color: var(--brand); }
-.owe-row.declare .owe-txt b::after { content: ' · info'; font-weight: 500; color: var(--text-2); font-size: 12px; }
-.month-card .num { background: rgba(255,255,255,.14); color: #fff; }
-.month-card .step-main .num { background: #fff; color: #15151f; }
-.month-card .owe-row.declare > b { color: #9fb2ff; }
-.month-card .owe { background: rgba(255,255,255,.08); }
-.month-card .owe-txt span { color: #c9c9d6; }
-.month-card .owe-row { border-color: rgba(255,255,255,.14); }
-.add-row { display: flex; justify-content: flex-end; margin-top: 14px; }
-.add-btn { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); font-size: 14px; padding: 7px 14px; }
-.add-btn:hover { background: rgba(255,255,255,.12); }
-.banner { border-radius: 14px; padding: 11px 14px; margin-bottom: 14px; }
-.good { background: var(--good-bg); color: var(--good-ink); }
-.info { background: var(--brand-soft); color: var(--brand-ink); }
-.info button.link { color: inherit; }
-.bad { background: var(--bad-bg); color: var(--bad-ink); }
-.month { display: flex; justify-content: space-between; gap: 10px; font-weight: 650; padding: 16px 0 6px; flex-wrap: wrap; }
-.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.entry-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-.entry-line .amt { font-weight: 620; font-variant-numeric: tabular-nums; white-space: nowrap; }
-details summary { cursor: pointer; font-weight: 600; }
-details[open] summary { margin-bottom: 14px; }
-@media (max-width: 640px) {
-  .wrap { padding: 12px 16px 56px; }
-  .card { padding: 18px; }
-  .big { font-size: 36px; }
+[hidden] { display: none !important; }
+.short { display: none; }
+@media (max-width: 800px) {
+  .app { display: block; }
+  aside { position: sticky; top: 0; z-index: 5; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px; }
+  .ws, .side-label { display: none; }
+  .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { width: auto; flex: none; white-space: nowrap; padding: 6px 10px; }
+  .wrap { padding: 24px 16px 64px; }
+  .page-head .emoji { font-size: 44px; }
+  .page-head h1 { font-size: 30px; }
+  .big { font-size: 34px; }
+  .card { padding: 16px; }
   form.entry { grid-template-columns: 1fr 1fr; }
   form.entry .wide { grid-column: 1 / -1; }
   th.opt, td.opt { display: none; }
+  .owe-row.declare .owe-txt b::after { content: none; }
   .long { display: none; }
   .short { display: inline; }
-  .tabs button { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
   .tax-row { grid-template-columns: 1fr 88px 58px 14px; }
   .budget-row { grid-template-columns: 1fr 96px auto; }
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="banner" style="background:#eceefe;color:#2c2f9e;text-align:center">Page de démo : 300 € HT par jour ouvré en 2026, juillet à zéro. Tes modifications disparaissent au rechargement.</div>
-  <header><div class="tabs" id="tabs"></div><button id="gear" data-act="tab" data-v="params" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<div class="app">
+  <aside><div class="ws">💰 Ma poche</div><div class="side-label">Pages</div><nav class="tabs" id="tabs" aria-label="Pages"></nav></aside>
+  <div class="wrap-bg"><div class="wrap">
+  <div class="banner info" style="text-align:center">Page de démo : 300 € HT par jour ouvré en 2026, juillet à zéro. Tes modifications disparaissent au rechargement.</div>
   <main id="main"></main>
+  </div></div>
 </div>
 <div id="modal"></div>
 <script>
@@ -161,7 +185,12 @@ function demoData() {
     for (let d = 1; d <= new Date(2026, m, 0).getDate(); d++) { const w = new Date(2026, m - 1, d).getDay(); if (w && w < 6) days++; }
     encs.push({ id: 'demo' + m, date: `2026-${pad(m)}-${pad(new Date(2026, m, 0).getDate())}`, ttc: days * 30000 * 1.2, client: `${days} jours à 300 € HT`, rates: { tva: 20, urssaf: 25.8 } });
   }
-  return { encs, settings: { ...DEFAULTS, configured: true }, extras: [{ month: '2026-11', amount: 100000 }], budget: [['Logement', 90000], ['Abonnements', 8000], ['Assurance', 6000]].map(([label, amount]) => ({ label, amount })) };
+  return { encs, settings: { ...DEFAULTS, configured: true, budgetClean: true }, extras: [{ month: '2026-11', amount: 100000 }],
+    budget: [['Logement', 90000], ['Abonnements', 8000], ['Assurance', 6000]].map(([label, amount]) => ({ label, amount })),
+    wallets: [
+      { id: 'w1', name: 'Voyage', goal: 1000000, monthly: 50000, moves: [{ date: '2026-09-30', amount: 200000 }, { date: '2026-10-31', amount: 120000 }] },
+      { id: 'w2', name: 'Bourse', goal: null, monthly: 80000, moves: [{ date: '2026-10-31', amount: 450000 }] },
+    ] };
 }
 const pad = n => String(n).padStart(2, '0');
 let db = demoData();
@@ -251,12 +280,13 @@ function taxFor(y) {
   return { ca, imposable, foyer, activite, reste: vl ? 0 : reste, acomptes: f.acomptes, rate: vl ? 0 : f.taux !== null ? f.taux : ca > 0 ? reste / ca * 100 : 0, projected, perso: !vl && f.taux !== null, saved: f.saved, vl, manual };
 }
 
+const PAGES = [['poche', '💰', 'Ma poche'], ['saisie', '✏️', 'Saisie'], ['fiscal', '🧾', 'Situation fiscale', 'Fiscal'], ['budget', '🎯', 'Budget'], ['params', '⚙️', 'Paramètres']];
 function render() {
-  $('#tabs').innerHTML = [['poche', 'Ma poche'], ['saisie', 'Saisie'], ['fiscal', '<span class="long">Situation fiscale</span><span class="short">Fiscal</span>'], ['budget', 'Budget']].map(([k, v]) => `<button data-act="tab" data-v="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}>${v}</button>`).join('');
-  if (ui.tab === 'params') $('#gear').setAttribute('aria-current', 'page'); else $('#gear').removeAttribute('aria-current');
+  $('#tabs').innerHTML = PAGES.map(([k, ico, v, short]) => `<button data-act="tab" data-v="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}><span class="ico" aria-hidden="true">${ico}</span>${short ? `<span class="long">${v}</span><span class="short">${short}</span>` : v}</button>`).join('');
+  const [, ico, title] = PAGES.find(p => p[0] === ui.tab);
   // La fenêtre passe en premier : c'est elle qui affiche une éventuelle erreur de saisie.
   const modal = ui.add ? viewAdd() : '';
-  $('#main').innerHTML = { poche: viewPoche, saisie: viewSaisie, fiscal: viewFiscal, budget: viewBudget, params: viewParams }[ui.tab]();
+  $('#main').innerHTML = `<div class="page-head"><div class="emoji" aria-hidden="true">${ico}</div><h1>${title}</h1></div>` + { poche: viewPoche, saisie: viewSaisie, fiscal: viewFiscal, budget: viewBudget, params: viewParams }[ui.tab]();
   $('#modal').innerHTML = modal;
   if (modal) { const d = $('#addDlg'); d.addEventListener('cancel', () => { ui.add = null; setTimeout(render); }); d.showModal(); }
 }
@@ -285,15 +315,15 @@ function viewPoche() {
   const { y, m } = ui, tax = taxFor(y), mt = split(total(inMonth(y, m)), tax.rate), yt = split(total(inYear(y)), tax.rate);
   let h = notice();
   if (!db.settings.configured) h += `<div class="banner info">Calcul par défaut : libéral BNC, TVA 20 %, URSSAF 25,8 %. <button class="link" data-act="tab" data-v="params">Adapter à ma situation</button></div>`;
-  h += `<section class="card month-card"><div class="nav"><button data-act="prev" aria-label="Mois précédent">‹</button><div class="nav-title"><strong>${cap(MONTHS[m - 1])} ${y}</strong>${mt.ttc ? `<div class="cashed">Encaissé TTC : ${eur(mt.ttc)}</div>` : ''}</div><button data-act="next" aria-label="Mois suivant">›</button></div>${mt.ttc ? steps(mt, 'big') : `<div class="label">Pour moi</div><div class="big">${eur(0)}</div><p class="muted" style="margin:10px 0 0">Rien de saisi pour ce mois.</p>`}<div class="add-row"><button class="add-btn" data-act="openAdd">+ Ajouter un encaissement</button></div></section>`;
+  h += `<h3 class="group-label">Ce mois-ci</h3><section class="card month-card"><div class="nav"><button data-act="prev" aria-label="Mois précédent">‹</button><div class="nav-title"><strong>${cap(MONTHS[m - 1])} ${y}</strong>${mt.ttc ? `<div class="cashed">Encaissé TTC : ${eur(mt.ttc)}</div>` : ''}</div><button data-act="next" aria-label="Mois suivant">›</button></div>${mt.ttc ? steps(mt, 'big') : `<div class="label">Pour moi</div><div class="big">${eur(0)}</div><p class="muted" style="margin:10px 0 0">Rien de saisi pour ce mois.</p>`}<div class="add-row"><button class="add-btn" data-act="openAdd">+ Ajouter un encaissement</button></div></section>`;
   const filled = monthSpan(y).filled;
   const note = tax.vl ? 'Ton impôt est inclus dans les cotisations URSSAF (versement libératoire).'
     : `Impôt estimé à ${pctTxt(tax.rate)} du CA HT${tax.perso ? ', taux choisi' : tax.projected ? `, sur environ ${eur(Math.round(tax.ca) * 100)} HT prévus` : ''}${filled < MIN_MONTHS && !tax.perso ? `, encore peu fiable (${filled} mois saisi${filled > 1 ? 's' : ''})` : ''}.${tax.saved ? '' : ` <button class="link" data-act="tab" data-v="fiscal">Compléter ma situation fiscale</button>`}`;
-  h += `<section class="card year-card">${yt.ttc ? yearSummary(yt, y, `<p class="muted" style="margin:12px 0 0">${note}</p>`) : `<div class="year-head"><strong>Toute l'année ${y}</strong></div><p class="muted" style="margin:0">Rien de saisi cette année.</p>`}</section>`;
+  h += `<h3 class="group-label">Sur l'année</h3><section class="card year-card">${yt.ttc ? yearSummary(yt, y, `<p class="muted" style="margin:12px 0 0">${note}</p>`) : `<div class="year-head"><strong>Toute l'année ${y}</strong></div><p class="muted" style="margin:0">Rien de saisi cette année.</p>`}</section>`;
   const rows = MONTHS.map((n, i) => ({ i: i + 1, n, ...split(total(inMonth(y, i + 1)), tax.rate) })).filter(r => r.ttc);
   const tv = yt.tva !== 0, im = !yt.vl;
   const cells = r => `<td class="n strong">${eur(r.moi)}</td><td class="n opt">${eur(r.urssaf)}</td><td class="n">${eur(r.ht)}</td>${tv ? `<td class="n opt">${eur(r.tva)}</td>` : ''}${im ? `<td class="n opt">${eur(r.impot)}</td>` : ''}<td class="n opt">${eur(r.ttc)}</td>`;
-  if (rows.length) h += `<section class="card"><h2>Mois par mois</h2><div class="scroll"><table><thead><tr><th>${y}</th><th class="n strong">Pour moi</th><th class="n opt">URSSAF</th><th class="n">À déclarer</th>${tv ? '<th class="n opt">TVA</th>' : ''}${im ? '<th class="n opt">Impôts</th>' : ''}<th class="n opt">Encaissé TTC</th></tr></thead><tbody>${rows.map(r => `<tr class="${r.i === m ? 'sel' : ''}" data-act="pick" data-v="${r.i}" tabindex="0"><td>${cap(r.n)}</td>${cells(r)}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${cells(yt)}</tr></tfoot></table></div></section>`;
+  if (rows.length) h += `<h3 class="group-label">Détail par mois</h3><section class="card"><div class="scroll"><table><thead><tr><th>${y}</th><th class="n strong">Pour moi</th><th class="n opt">URSSAF</th><th class="n">À déclarer</th>${tv ? '<th class="n opt">TVA</th>' : ''}${im ? '<th class="n opt">Impôts</th>' : ''}<th class="n opt">Encaissé TTC</th></tr></thead><tbody>${rows.map(r => `<tr class="${r.i === m ? 'sel' : ''}" data-act="pick" data-v="${r.i}" tabindex="0"><td>${cap(r.n)}</td>${cells(r)}</tr>`).join('')}</tbody><tfoot><tr><td>Somme</td>${cells(yt)}</tr></tfoot></table></div></section>`;
   return h;
 }
 
@@ -307,14 +337,14 @@ function viewAdd() {
 }
 function viewSaisie() {
   const e = ui.editId ? db.encs.find(x => x.id === ui.editId) : null;
-  let h = notice() + `<section class="card"><h2>${e ? "Modifier l'encaissement" : 'Ajouter un encaissement'}</h2><form id="entry" class="entry">
+  let h = notice() + `<h3 class="group-label">${e ? "Modifier l'encaissement" : 'Nouvel encaissement'}</h3><section class="card"><form id="entry" class="entry">
     <label class="f">Date<input name="date" type="date" required value="${e ? e.date : today()}"></label>
     <label class="f">Montant reçu TTC (€)<input name="ttc" inputmode="decimal" required placeholder="1 200,00" value="${e ? (e.ttc / 100).toFixed(2).replace('.', ',') : ''}"></label>
     <label class="f wide">Client ou note (facultatif)<input name="client" value="${esc(e?.client)}"></label>
     <div class="row wide"><button class="primary">${e ? 'Enregistrer' : 'Ajouter'}</button>${e ? '<button type="button" data-act="cancel">Annuler</button>' : ''}</div></form></section>`;
   const list = [...db.encs].sort((a, b) => b.date.localeCompare(a.date)), groups = {};
   for (const x of list) (groups[x.date.slice(0, 7)] ||= []).push(x);
-  h += `<section class="card"><h2>Déjà saisi</h2>` + (list.length ? Object.entries(groups).map(([k, g]) => {
+  h += `<h3 class="group-label">Historique</h3><section class="card">` + (list.length ? Object.entries(groups).map(([k, g]) => {
     const t = split(total(g), taxFor(+k.slice(0, 4)).rate);
     return `<div class="month"><span>${cap(MONTHS[+k.slice(5) - 1])} ${k.slice(0, 4)}</span><span class="muted">${eur(t.ttc)} encaissés · ${eur(t.moi)} pour moi</span></div>` + g.map(x => `<div class="entry-line"><div><div>${esc(x.client) || 'Encaissement'}</div><div class="muted">${x.date.split('-').reverse().join('/')}</div></div><div class="row" style="justify-content:flex-end"><span class="amt">${eur(x.ttc)}</span><button class="link" data-act="edit" data-id="${x.id}">Modifier</button><button class="link" data-act="del" data-id="${x.id}">Supprimer</button></div></div>`).join('');
   }).join('') : `<p class="muted" style="margin:0">Rien pour l'instant. Ton premier encaissement apparaîtra ici.</p>`) + `</section>`;
@@ -334,16 +364,16 @@ function viewFiscal() {
   let h = notice() + (t.vl ? '<div class="banner info">Versement libératoire activé dans les paramètres : rien à garder en plus pour cette activité.</div>' : '') + `<div class="nav"><button data-act="prevYear" aria-label="Année précédente">‹</button><div class="nav-title"><strong>Revenus ${y}</strong><div class="cashed">Impôt payé en ${y + 1}</div></div><button data-act="nextYear" aria-label="Année suivante">›</button></div>`;
   const prev = db.fiscal?.[y - 1]?.saved || inYear(y - 1).length ? taxFor(y - 1) : null;
   if (prev && !prev.vl) h += `<div class="banner info">En ${y}, tu paies l'impôt sur tes revenus ${y - 1} : environ ${eur(Math.round(prev.reste) * 100)}. <button class="link" data-act="prevYear">Voir ${y - 1}</button></div>`;
-  h += `<section class="card"><div class="label">Impôt sur mes revenus ${y}, à payer en ${y + 1}</div><div class="big">${eur(Math.round(t.reste) * 100)}</div><div class="lines"><div><span>CA HT ${t.manual ? 'indiqué à la main' : t.projected ? 'projeté à ce rythme' : 'encaissé'}</span><span>${eur(Math.round(t.ca) * 100)}</span></div><div><span>Revenu imposable après ${db.settings.abattement} % d'abattement</span><span>${eur(Math.round(t.imposable) * 100)}</span></div><div><span>Impôt estimé du foyer</span><span>${eur(Math.round(t.foyer) * 100)}</span></div><div><span>Dont lié à ton activité</span><span>${eur(Math.round(t.activite) * 100)}</span></div><div><span>Acomptes déjà payés</span><span>− ${eur(Math.round(t.acomptes) * 100)}</span></div></div><p class="muted" style="margin:10px 0 0">${t.manual ? `Estimation de l'impôt payé en ${y + 1} sur ces revenus.` : "C'est le montant à mettre de côté sur l'année, réparti mois par mois dans Ma poche."}</p>${t.perso ? `<p class="muted" style="margin:10px 0 0">Sur la page Ma poche, ton taux choisi de ${pctTxt(f.taux)} remplace ce calcul.</p>` : ''}</section>`;
+  h += `<h3 class="group-label">Estimation</h3><section class="card"><div class="label">Impôt sur mes revenus ${y}, à payer en ${y + 1}</div><div class="big">${eur(Math.round(t.reste) * 100)}</div><div class="lines"><div><span>CA HT ${t.manual ? 'indiqué à la main' : t.projected ? 'projeté à ce rythme' : 'encaissé'}</span><span>${eur(Math.round(t.ca) * 100)}</span></div><div><span>Revenu imposable après ${db.settings.abattement} % d'abattement</span><span>${eur(Math.round(t.imposable) * 100)}</span></div><div><span>Impôt estimé du foyer</span><span>${eur(Math.round(t.foyer) * 100)}</span></div><div><span>Dont lié à ton activité</span><span>${eur(Math.round(t.activite) * 100)}</span></div><div><span>Acomptes déjà payés</span><span>− ${eur(Math.round(t.acomptes) * 100)}</span></div></div><p class="muted" style="margin:10px 0 0">${t.manual ? `Estimation de l'impôt payé en ${y + 1} sur ces revenus.` : "C'est le montant à mettre de côté sur l'année, réparti mois par mois dans Ma poche."}</p>${t.perso ? `<p class="muted" style="margin:10px 0 0">Sur la page Ma poche, ton taux choisi de ${pctTxt(f.taux)} remplace ce calcul.</p>` : ''}</section>`;
   if (edit) {
-    h += `<section class="card"><h2>Ma situation ${y}</h2><form id="fiscal" class="settings">
+    h += `<h3 class="group-label">Ma situation ${y}</h3><section class="card"><form id="fiscal" class="settings">
       <label class="f">CA HT de l'année (€)<input name="caHT" inputmode="decimal" placeholder="Calculé depuis tes saisies" value="${f.caHT == null ? '' : frNum(f.caHT)}"><span class="muted">Facultatif : pour une année passée que tu n'as pas saisie</span></label>
       <label class="f">Situation<select name="couple"><option value="0" ${f.couple ? '' : 'selected'}>Seul(e)</option><option value="1" ${f.couple ? 'selected' : ''}>Marié(e) ou pacsé(e), déclaration commune</option></select></label>
       ${FIELDS.map(([k, l, hint, type]) => `<label class="f">${l}${type === 'e' ? ' (€)' : ''}<input name="${k}" inputmode="decimal" required value="${frNum(f[k])}"><span class="muted">${hint}</span></label>`).join('')}
       <label class="f">Taux d'impôt choisi (%)<input name="taux" inputmode="decimal" placeholder="Automatique" value="${f.taux === null ? '' : frNum(f.taux)}"><span class="muted">Facultatif, remplace l'estimation</span></label>
       <div class="row" style="grid-column:1/-1"><button class="primary">Enregistrer</button>${f.saved ? '<button type="button" data-act="fiscalCancel">Annuler</button>' : ''}</div></form></section>`;
   } else {
-    h += `<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Ma situation ${y}</h2><button data-act="fiscalEdit">Modifier</button></div><div class="saved"><div><span>CA HT de l'année</span><b>${f.caHT == null ? 'Depuis mes saisies' : eur(Math.round(f.caHT * 100))}</b></div><div><span>Situation</span><b>${f.couple ? 'Marié(e) ou pacsé(e)' : 'Seul(e)'}</b></div>${FIELDS.map(([k, l, , type]) => `<div><span>${l}</span><b>${type === 'e' ? eur(Math.round(f[k] * 100)) : frNum(f[k])}</b></div>`).join('')}<div><span>Taux d'impôt choisi</span><b>${f.taux === null ? 'Automatique' : pctTxt(f.taux)}</b></div></div></section>`;
+    h += `<h3 class="group-label">Ma situation ${y}</h3><section class="card"><div class="row" style="justify-content:flex-end;margin-bottom:6px"><button data-act="fiscalEdit">Modifier</button></div><div class="saved"><div><span>CA HT de l'année</span><b>${f.caHT == null ? 'Depuis mes saisies' : eur(Math.round(f.caHT * 100))}</b></div><div><span>Situation</span><b>${f.couple ? 'Marié(e) ou pacsé(e)' : 'Seul(e)'}</b></div>${FIELDS.map(([k, l, , type]) => `<div><span>${l}</span><b>${type === 'e' ? eur(Math.round(f[k] * 100)) : frNum(f[k])}</b></div>`).join('')}<div><span>Taux d'impôt choisi</span><b>${f.taux === null ? 'Automatique' : pctTxt(f.taux)}</b></div></div></section>`;
   }
   h += `<p class="muted">Estimation avec le barème et l'abattement des paramètres, qui peuvent changer pour tes revenus ${y}. Elle ignore le plafonnement du quotient familial et la contribution sur les hauts revenus. Le montant exact sera sur ton avis d'imposition : compare avec le simulateur d'impots.gouv.fr.</p>`;
   return h;
@@ -362,44 +392,83 @@ function viewBudget() {
   const moi = split(mt, rate).moi, monthKey = `${y}-${pad(m)}`, extras = extrasOf(monthKey), extrasTotal = sumAmount(extras), left = moi - charges - extrasTotal;
   const avgFree = months ? split(yt, rate).moi / months : 0, varMonths = new Set(extrasOf(String(y)).map(x => x.month)).size, avgExtras = varMonths ? sumAmount(extrasOf(String(y))) / varMonths : 0, avgLeft = avgFree - charges - avgExtras;
   const verdict = c => c >= 0 ? eur(c) : `− ${eur(-c)}`;
-  let h = notice() + `<section class="card month-card"><div class="nav"><button data-act="prev" aria-label="Mois précédent">‹</button><strong>${cap(MONTHS[m - 1])} ${y}</strong><button data-act="next" aria-label="Mois suivant">›</button></div><div class="label">${!mt.ttc ? 'Aucun encaissement saisi ce mois-ci' : left >= 0 ? 'Je peux épargner ce mois-ci' : 'Il me manque ce mois-ci'}</div><div class="big">${mt.ttc ? eur(Math.abs(left)) : '–'}</div><div class="lines"><div><span>Pour moi</span><span>${eur(moi)}</span></div><div><span>Charges fixes</span><span>− ${eur(charges)}</span></div>${extrasTotal ? `<div><span>Dépenses variables</span><span>− ${eur(extrasTotal)}</span></div>` : ''}</div>${mt.ttc && !extrasTotal ? '<p class="muted" style="margin:10px 0 0">Aucune dépense variable saisie ce mois-ci : ce montant baissera quand tu les ajouteras.</p>' : ''}${charges ? '' : '<p class="muted" style="margin:10px 0 0">Tes charges fixes ne sont pas encore renseignées : ce montant est surestimé.</p>'}</section>`;
+  let h = notice() + `<h3 class="group-label">Ce mois-ci</h3><section class="card month-card"><div class="nav"><button data-act="prev" aria-label="Mois précédent">‹</button><strong>${cap(MONTHS[m - 1])} ${y}</strong><button data-act="next" aria-label="Mois suivant">›</button></div><div class="label">${!mt.ttc ? 'Aucun encaissement saisi ce mois-ci' : left >= 0 ? 'Je peux épargner ce mois-ci' : 'Il me manque ce mois-ci'}</div><div class="big">${mt.ttc ? eur(Math.abs(left)) : '–'}</div><div class="lines"><div><span>Pour moi</span><span>${eur(moi)}</span></div><div><span>Charges fixes</span><span>− ${eur(charges)}</span></div>${extrasTotal ? `<div><span>Dépenses variables</span><span>− ${eur(extrasTotal)}</span></div>` : ''}</div>${mt.ttc && !extrasTotal ? '<p class="muted" style="margin:10px 0 0">Aucune dépense variable saisie ce mois-ci : ce montant baissera quand tu les ajouteras.</p>' : ''}${charges ? '' : '<p class="muted" style="margin:10px 0 0">Tes charges fixes ne sont pas encore renseignées : ce montant est surestimé.</p>'}</section>`;
   h += `<section class="card"><h2>Dépenses variables de ${MONTHS[m - 1]} ${y}</h2><p class="muted" style="margin:0 0 10px">Tout ce qui n'est pas une charge fixe, en un seul montant.</p><form id="extra" class="row"><input name="amount" style="flex:1;min-width:120px" aria-label="Dépenses variables du mois" inputmode="decimal" placeholder="0,00" value="${extrasTotal ? (extrasTotal / 100).toFixed(2).replace('.', ',') : ''}"><button>Enregistrer</button></form></section>`;
   const dots = Array.from({ length: MIN_MONTHS }, (_, i) => `<i class="${i < span.filled ? 'on' : ''}"></i>`).join('');
-  h += `<h2 class="year-title">En moyenne en ${y}</h2><section class="card">` + (enough
+  h += `<h3 class="group-label">Sur l'année ${y}</h3><section class="card">` + (enough
     ? `<div class="label">Je peux épargner par mois</div><div class="mid">${verdict(Math.round(avgLeft))}</div><p class="muted" style="margin:8px 0 0">Calculé sur ${months} mois, ${/^[ao]/.test(MONTHS[span.first - 1]) ? "d'" : 'de '}${MONTHS[span.first - 1]} à ${MONTHS[span.last - 1]}, mois sans revenu compris : ${eur(Math.round(avgFree))} pour moi par mois, moins ${eur(charges)} de charges fixes${avgExtras ? ` et ${eur(Math.round(avgExtras))} de dépenses variables (moyenne sur ${varMonths} mois renseigné${varMonths > 1 ? 's' : ''})` : ', sans dépense variable saisie'}.</p>`
     : `<div class="label">Pas encore assez de données</div><div class="dots" aria-hidden="true">${dots}</div><p class="muted" style="margin:8px 0 0">${span.filled} mois saisi${span.filled > 1 ? 's' : ''} sur ${MIN_MONTHS}. La moyenne s'affichera à partir de ${MIN_MONTHS} mois. <button class="link" data-act="openAdd">Ajouter un encaissement</button></p>`) + `</section>`;
+  h += viewWallets(enough ? avgLeft : null);
+  h += `<h3 class="group-label">Charges fixes</h3>`;
   const edit = ui.budgetDraft;
   if (edit) {
-    h += `<section class="card"><h2>Mes charges fixes par mois</h2><p class="muted" style="margin:0 0 10px">Ce qui revient chaque mois au même montant. Ce qui bouge va dans les dépenses variables.</p><form id="budget">${edit.map((x, i) => `<div class="budget-row"><input name="label" aria-label="Nom de la charge" placeholder="Nom" value="${esc(x.label)}"><input name="amount" aria-label="Montant par mois" inputmode="decimal" placeholder="0,00" value="${esc(x.amount)}"><button type="button" class="link" data-act="budgetDel" data-v="${i}">Retirer</button></div>`).join('')}<div class="row" style="margin-top:12px"><button type="button" data-act="budgetAdd">+ Ajouter une ligne</button><button class="primary">Enregistrer</button>${db.budget ? '<button type="button" data-act="budgetCancel">Annuler</button>' : ''}</div></form></section>`;
+    h += `<section class="card"><h2>Par mois</h2><p class="muted" style="margin:0 0 10px">Ce qui revient chaque mois au même montant. Ce qui bouge va dans les dépenses variables.</p><form id="budget">${edit.map((x, i) => `<div class="budget-row"><input name="label" aria-label="Nom de la charge" placeholder="Nom" value="${esc(x.label)}"><input name="amount" aria-label="Montant par mois" inputmode="decimal" placeholder="0,00" value="${esc(x.amount)}"><button type="button" class="link" data-act="budgetDel" data-v="${i}">Retirer</button></div>`).join('')}<div class="row" style="margin-top:12px"><button type="button" data-act="budgetAdd">+ Ajouter une ligne</button><button class="primary">Enregistrer</button>${db.budget ? '<button type="button" data-act="budgetCancel">Annuler</button>' : ''}</div></form></section>`;
   } else {
-    h += `<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Mes charges fixes par mois</h2><button data-act="budgetEdit">Modifier</button></div>${db.budget?.length ? `<div class="saved">${db.budget.map(x => `<div><span>${esc(x.label)}</span><b>${eur(x.amount)}</b></div>`).join('')}<div><span>Total</span><b>${eur(charges)}</b></div></div>` : '<p class="muted" style="margin:0">Aucune charge fixe pour l\'instant.</p>'}</section>`;
+    h += `<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Par mois</h2><button data-act="budgetEdit">Modifier</button></div>${db.budget?.length ? `<div class="saved">${db.budget.map(x => `<div><span>${esc(x.label)}</span><b>${eur(x.amount)}</b></div>`).join('')}<div><span>Total</span><b>${eur(charges)}</b></div></div>` : '<p class="muted" style="margin:0">Aucune charge fixe pour l\'instant.</p>'}</section>`;
   }
   return h;
+}
+
+// Portefeuilles : un solde (somme des versements), un objectif facultatif et un versement prévu par mois.
+const walletBalance = w => sumAmount(w.moves || []);
+function viewWallets(capacity) {
+  const ws = db.wallets || [], planned = ws.reduce((a, w) => a + (w.monthly || 0), 0), saved = ws.reduce((a, w) => a + walletBalance(w), 0);
+  let h = `<h3 class="group-label">Portefeuilles</h3>`;
+  if (ws.length) {
+    const gap = capacity === null ? null : Math.round(capacity) - planned;
+    h += `<section class="card summary"><div class="cashed">Total épargné : ${eur(saved)}</div><div class="label">Prévu chaque mois</div><div class="mid">${eur(planned)}</div>${gap === null ? '<p class="muted" style="margin:8px 0 0">Ta capacité d\'épargne s\'affichera avec 3 mois de données.</p>' : `<p class="muted" style="margin:8px 0 0">${gap >= 0 ? `Il te reste ${eur(gap)} par mois à répartir, sur ${eur(Math.round(capacity))} que tu peux épargner en moyenne.` : `Tu prévois ${eur(-gap)} de plus par mois que ce que tu peux épargner en moyenne (${eur(Math.round(capacity))}).`}</p>`}</section>`;
+  }
+  h += ws.map(w => {
+    const bal = walletBalance(w), last = (w.moves || []).slice(-1)[0];
+    if (ui.walletEdit === w.id) return walletForm(w);
+    let gauge = '';
+    if (w.goal) {
+      const pct = Math.max(0, Math.min(100, bal / w.goal * 100)), left = w.goal - bal, months = w.monthly && left > 0 ? Math.ceil(left / w.monthly) : null;
+      gauge = `<div class="gauge" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(w.name)}"><i style="width:${pct.toFixed(1)}%"></i></div><div class="row" style="justify-content:space-between"><span class="muted">${left <= 0 ? '✓ Objectif atteint' : `${Math.round(pct)} % de ${eur(w.goal)}`}</span><span class="muted">${left > 0 ? (months ? `encore ${eur(left)}, environ ${months} mois` : `encore ${eur(left)}`) : ''}</span></div>`;
+    } else gauge = `<p class="muted" style="margin:6px 0 0">Pas d'objectif : le but est d'en mettre le plus possible.</p>`;
+    return `<section class="card wallet"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(w.name)}</h2><span class="muted">${w.monthly ? `${eur(w.monthly)} prévus par mois` : 'Aucun versement prévu'}</span></div><button data-act="walletEdit" data-id="${w.id}">Modifier</button></div><div class="mid" style="margin-top:10px">${eur(bal)}</div>${gauge}
+      <form id="dep-${w.id}" class="row" style="margin-top:12px"><input name="amount" style="flex:1;min-width:110px" aria-label="Montant à verser dans ${esc(w.name)}" inputmode="decimal" placeholder="${w.monthly ? (w.monthly / 100).toFixed(2).replace('.', ',') : '0,00'}"><button class="primary">Verser</button><button type="button" data-act="withdraw" data-id="${w.id}">Retirer</button></form>${last ? `<p class="muted" style="margin:8px 0 0">Dernier mouvement : ${last.amount < 0 ? '−' : '+'} ${eur(Math.abs(last.amount))} le ${last.date.split('-').reverse().join('/')}</p>` : ''}</section>`;
+  }).join('');
+  h += ui.walletEdit === 'new' ? walletForm(null) : `<div class="row" style="margin-bottom:14px"><button data-act="walletNew">+ Nouveau portefeuille</button></div>`;
+  return h;
+}
+function walletForm(w) {
+  const money = c => c ? (c / 100).toFixed(2).replace('.', ',') : '';
+  return `<section class="card"><h2>${w ? 'Modifier le portefeuille' : 'Nouveau portefeuille'}</h2><form id="wallet" class="settings">
+    <label class="f">Nom<input name="name" required placeholder="Voyage, Bourse…" value="${esc(w?.name)}"></label>
+    <label class="f">Objectif (€)<input name="goal" inputmode="decimal" placeholder="Aucun" value="${money(w?.goal)}"><span class="muted">Laisse vide pour un portefeuille sans fin, comme la bourse</span></label>
+    <label class="f">Versement prévu par mois (€)<input name="monthly" inputmode="decimal" placeholder="0,00" value="${money(w?.monthly)}"></label>
+    <div class="row full"><button class="primary">Enregistrer</button><button type="button" data-act="walletCancel">Annuler</button>${w ? `<button type="button" class="link" data-act="walletDel" data-id="${w.id}">Supprimer le portefeuille</button>` : ''}</div></form></section>`;
 }
 
 function viewParams() {
   const s = db.settings, num = n => String(n).replace('.', ',');
   const rows = s.bareme.map(([top, r], i) => `<div class="tax-row"><span>${i === s.bareme.length - 1 ? `Au-delà de ${(s.bareme[i - 1][0]).toLocaleString('fr-FR')} €` : `Jusqu'à`}</span>${top === null ? '<span></span>' : `<input name="top${i}" inputmode="numeric" aria-label="Plafond de la tranche ${i + 1}" value="${top}">`}<input name="rate${i}" inputmode="decimal" aria-label="Taux de la tranche ${i + 1} en %" value="${num(r)}"><span>%</span></div>`).join('');
-  return `<div class="head-simple"><h1>Paramètres</h1></div>` + notice() + `<form id="params">
-  <section class="card"><h2>Mon activité</h2><div class="settings">
+  return notice() + `<form id="params">
+  <h3 class="group-label">Mon activité</h3><section class="card"><div class="settings">
     <label class="f full">Type d'activité en micro-entreprise<select name="activite" id="activite">${Object.entries(ACTIVITES).map(([k, a]) => `<option value="${k}" ${s.activite === k ? 'selected' : ''}>${a.label}</option>`).join('')}</select></label>
     <label class="f">URSSAF sur le HT, CFP incluse (%)<input name="urssafRate" inputmode="decimal" value="${num(s.urssafRate)}"></label>
     <label class="f">Abattement fiscal (%)<input name="abattement" inputmode="decimal" value="${num(s.abattement)}"></label>
     <label class="c full"><input type="checkbox" id="vl" name="vl" ${s.vl ? 'checked' : ''}><span>J'ai le versement libératoire : l'impôt est inclus dans le taux URSSAF</span></label>
     <p class="muted full" style="margin:0">Choisir une activité remplit ces taux avec les valeurs 2026. Si tu as l'ACRE ou un autre taux, modifie le champ URSSAF.</p>
   </div></section>
-  <section class="card"><h2>TVA</h2><div class="settings">
+  <h3 class="group-label">TVA</h3><section class="card"><div class="settings">
     <label class="c full"><input type="checkbox" id="tvaOn" name="tvaOn" ${s.tvaOn ? 'checked' : ''}><span>Je facture la TVA</span></label>
     <label class="f" id="tvaRateField" ${s.tvaOn ? '' : 'hidden'}>Taux de TVA (%)<input name="tvaRate" inputmode="decimal" value="${num(s.tvaRate)}"></label>
   </div></section>
-  <section class="card"><h2>Barème de l'impôt, pour une part</h2>${rows}
+  <h3 class="group-label">Barème de l'impôt, pour une part</h3><section class="card">${rows}
     <div class="settings" style="margin-top:12px"><label class="f">Décote, personne seule (€)<input name="decoteSeul" inputmode="numeric" value="${s.decoteSeul}"></label><label class="f">Décote, couple (€)<input name="decoteCouple" inputmode="numeric" value="${s.decoteCouple}"></label></div>
     <p class="muted">Valeurs 2026 par défaut, à vérifier chaque année sur impots.gouv.fr. <button type="button" class="link" data-act="resetBareme">Revenir au barème 2026</button></p></section>
   <div class="row" style="margin-bottom:14px"><button class="primary">Enregistrer</button><span class="muted">Les nouveaux taux de TVA et d'URSSAF valent pour les prochains encaissements. Ceux déjà saisis gardent leurs taux. L'impôt est recalculé partout.</span></div></form>
-  <section class="card"><h2>Sauvegarde</h2><p class="muted">Tes données restent dans ce navigateur, sur cet appareil. Garde une copie à l'abri, par exemple une fois par mois.</p><div class="row"><button data-act="backup" type="button">Télécharger une sauvegarde</button><label class="btn">Restaurer<input id="restore" type="file" accept=".json,application/json" hidden></label></div></section>`;
+  <h3 class="group-label">Sauvegarde</h3><section class="card"><p class="muted">Tes données restent dans ce navigateur, sur cet appareil. Garde une copie à l'abri, par exemple une fois par mois.</p><div class="row"><button data-act="backup" type="button">Télécharger une sauvegarde</button><label class="btn">Restaurer<input id="restore" type="file" accept=".json,application/json" hidden></label></div></section>`;
 }
 
 const actions = {
+  walletNew: () => ui.walletEdit = 'new',
+  walletEdit: t => ui.walletEdit = t.dataset.id,
+  walletCancel: () => ui.walletEdit = null,
+  walletDel: t => { const w = db.wallets.find(x => x.id === t.dataset.id); if (confirm(`Supprimer « ${w.name} » et son solde de ${eur(walletBalance(w))} ?`)) { db.wallets = db.wallets.filter(x => x !== w); ui.walletEdit = null; save(); } },
+  withdraw: t => { const f = $(`#dep-${t.dataset.id}`); f.dataset.withdraw = '1'; f.requestSubmit(); return false; },
   openAdd: () => { const cur = ui.y === now.getFullYear() && ui.m === now.getMonth() + 1; ui.add = { date: cur ? today() : `${ui.y}-${pad(ui.m)}-01`, ttc: '', client: '' }; },
   closeAdd: () => ui.add = null,
   resetBareme: () => { const f = $('#params'); BAREME_2026.forEach(([top, r], i) => { if (top !== null) f[`top${i}`].value = top; f[`rate${i}`].value = String(r); }); f.decoteSeul.value = 897; f.decoteCouple.value = 1483; return false; },
@@ -411,7 +480,7 @@ const actions = {
   nextYear: () => { ui.y++; ui.fiscalEdit = false; },
   fiscalEdit: () => ui.fiscalEdit = true,
   fiscalCancel: () => ui.fiscalEdit = false,
-  tab: t => { ui.tab = t.dataset.v; ui.editId = null; ui.fiscalEdit = false; ui.budgetDraft = t.dataset.v === 'budget' && !db.budget ? BUDGET_START.map(label => ({ label, amount: '' })) : null; },
+  tab: t => { ui.tab = t.dataset.v; ui.editId = null; ui.fiscalEdit = false; ui.walletEdit = null; ui.budgetDraft = t.dataset.v === 'budget' && !db.budget ? BUDGET_START.map(label => ({ label, amount: '' })) : null; },
   prev: () => { if (--ui.m < 1) { ui.m = 12; ui.y--; } },
   next: () => { if (++ui.m > 12) { ui.m = 1; ui.y++; } },
   pick: t => ui.m = +t.dataset.v,
@@ -455,6 +524,21 @@ document.addEventListener('submit', ev => {
     const r = { urssafRate: pct(v.urssafRate), abattement: pct(v.abattement), tvaRate: v.tvaOn ? pct(v.tvaRate) : db.settings.tvaRate, decoteSeul: parseNum(v.decoteSeul), decoteCouple: parseNum(v.decoteCouple) };
     if (Object.values(r).includes(null) || r.decoteSeul < 0 || r.decoteCouple < 0 || !asc) ui.notice = { kind: 'bad', text: 'Un paramètre est invalide. Vérifie les taux et que les tranches du barème vont en augmentant.' };
     else { Object.assign(db.settings, r, { bareme, activite: v.activite, vl: !!v.vl, tvaOn: !!v.tvaOn, configured: true }); save(); ui.notice = { kind: 'good', text: 'Paramètres enregistrés.' }; }
+  } else if (f.id === 'wallet') {
+    const goal = String(v.goal).trim() ? parseMoney(v.goal) : null, monthly = String(v.monthly).trim() ? parseMoney(v.monthly) : 0;
+    if (!v.name.trim() || (String(v.goal).trim() && !(goal > 0)) || monthly === null || monthly < 0) ui.notice = { kind: 'bad', text: 'Il faut un nom, et des montants positifs (objectif vide pour aucun).' };
+    else {
+      const old = (db.wallets ||= []).find(x => x.id === ui.walletEdit);
+      if (old) Object.assign(old, { name: v.name.trim(), goal, monthly });
+      else db.wallets.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: v.name.trim(), goal, monthly, moves: [] });
+      ui.walletEdit = null; save(); ui.notice = { kind: 'good', text: 'Portefeuille enregistré.' };
+    }
+  } else if (f.id.startsWith('dep-')) {
+    const w = (db.wallets || []).find(x => x.id === f.id.slice(4)), raw = String(v.amount).trim(), a = raw ? parseMoney(raw) : w.monthly, out = f.dataset.withdraw === '1';
+    delete f.dataset.withdraw;
+    if (!a || a < 0 || (out && !raw)) ui.notice = { kind: 'bad', text: 'Indique un montant positif.' };
+    else if (out && a > walletBalance(w)) ui.notice = { kind: 'bad', text: `Le portefeuille ne contient que ${eur(walletBalance(w))}.` };
+    else { (w.moves ||= []).push({ date: today(), amount: out ? -a : a }); save(); ui.notice = { kind: 'good', text: `${out ? 'Retiré' : 'Versé'} : ${eur(a)} ${out ? 'de' : 'dans'} ${w.name}.` }; }
   } else if (f.id === 'extra') {
     const key = `${ui.y}-${pad(ui.m)}`, raw = String(v.amount).trim(), a = raw ? parseMoney(raw) : 0;
     if (a === null || a < 0) ui.notice = { kind: 'bad', text: 'Indique un montant positif, ou laisse vide.' };
