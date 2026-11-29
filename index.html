@@ -87,6 +87,9 @@ input[type=checkbox] { width: auto; accent-color: var(--accent); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { color: var(--text-2); font-weight: 500; font-size: 12.5px; }
+tr.pick { cursor: pointer; }
+tr.pick:hover { background: var(--muted); }
+tr.sel { background: var(--muted); font-weight: 600; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 tfoot td { font-weight: 600; border-bottom: 0; }
 .scroll { overflow-x: auto; }
@@ -147,7 +150,7 @@ details > summary { cursor: pointer; color: var(--text-2); font-size: 14px; }
 // ---------- Données ----------
 // Tout est en centimes. Stockage local du navigateur (localStorage), une clé pour les vraies données, une pour la démo.
 const KEYS = { real: 'ma-poche-v2', demo: 'ma-poche-v2-demo', mode: 'ma-poche-v2-mode', legacy: 'suivi-facturation-v1' };
-const DEFAULT_SETTINGS = { urssafRate: 25.8, taxRate: 10.5, tvaRate: 20, proOpening: 0, tvaThreshold: 4125000, microCap: 8360000, peaOpenedAt: '', theme: 'system' };
+const DEFAULT_SETTINGS = { urssafRate: 25.8, taxRate: 10.5, tvaRate: 20, tvaThreshold: 4125000, microCap: 8360000, peaOpenedAt: '', theme: 'system' };
 const EMPTY = () => ({ v: 2, settings: { ...DEFAULT_SETTINGS }, incomes: [], salaries: [], provisionPayments: [], envelopes: [], movements: [], peaLines: [] });
 const ACCOUNTS = { livretA: 'Livret A', ldds: 'LDDS', pea: 'PEA', autre: 'Autre' };
 const MOVE_TYPES = { versement: 'Versement', retrait: 'Retrait', interets: 'Intérêts', plusvalue: 'Plus-value' };
@@ -260,27 +263,6 @@ function sumSplits(list) {
   for (const i of list) { const s = splitIncome(i); for (const k in t) t[k] += s[k]; }
   return t;
 }
-// Mis de côté, déjà payé, reste à payer, pour chaque organisme.
-function provisionStates(incomes, payments) {
-  const t = sumSplits(incomes);
-  return ['urssaf', 'tva', 'impot'].map(kind => {
-    const paid = payments.filter(p => p.kind === kind).reduce((a, p) => a + p.amount, 0);
-    return { kind, provisioned: t[kind], paid, remaining: t[kind] - paid };
-  });
-}
-// Tampon du compte pro : solde de départ + net de l'activité − virements vers le compte perso. La TVA ne compte pas, elle est reversée.
-// « Mois couverts » se mesure en virements moyens, puisque tu te verses un montant différent chaque mois.
-function proBuffer(incomes, transfers, opening, perMonth) {
-  const net = sumSplits(incomes).net, paid = transfers.reduce((a, s) => a + s.amount, 0), buffer = opening + net - paid;
-  return { buffer, monthsCovered: perMonth > 0 ? buffer / perMonth : 0, net, paid };
-}
-// Moyenne des 3 derniers mois où tu t'es versé quelque chose (0 si aucun virement).
-function avgTransfer(transfers, n = 3) {
-  const byMonth = {};
-  for (const t of transfers) byMonth[t.month] = (byMonth[t.month] || 0) + t.amount;
-  const last = Object.keys(byMonth).sort().slice(-n);
-  return last.length ? Math.round(last.reduce((a, m) => a + byMonth[m], 0) / last.length) : 0;
-}
 // Ce qu'un mois te laisse : ses encaissements moins TVA, URSSAF et impôt.
 const monthNet = (incomes, month) => sumSplits(incomes.filter(i => i.date.startsWith(month))).net;
 // Montant conseillé pour une enveloppe : ce qu'il faut chaque mois pour atteindre l'objectif à la date prévue,
@@ -293,7 +275,6 @@ function advisedFor(env, month) {
   if (env.target) return { amount: env.monthlyPlan, note: `Objectif ${eur0(env.target)}, sans date · prévu ${eur0(env.monthlyPlan)}/mois` };
   return { amount: env.monthlyPlan, note: `Sans objectif · prévu ${eur0(env.monthlyPlan)}/mois` };
 }
-const bufferHint = (buf, avg) => avg ? `${buf.monthsCovered.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} mois d'avance, à ${eur0(avg)} par mois` : 'Aucun virement vers ton compte perso enregistré';
 const signed = m => m.type === 'retrait' ? -m.amount : m.amount;
 const balanceOf = moves => moves.reduce((a, m) => a + signed(m), 0);
 // Statut : solde comparé à une trajectoire linéaire entre la création de l'enveloppe et la date cible, à 5 % près.
@@ -338,9 +319,9 @@ const activeEnvs = () => db.envelopes.filter(e => !e.archived).sort((a, b) => a.
 const totalSavings = () => db.envelopes.reduce((a, e) => a + envValue(e), 0);
 
 // ---------- Rendu ----------
-const PAGES = [['dashboard', '🏠', 'Tableau de bord'], ['enveloppes', '🗂️', 'Enveloppes'], ['revenus', '🧾', 'Revenus'], ['mois', '🗓️', 'Ce mois-ci'], ['pea', '📈', 'PEA'], ['projections', '🔭', 'Projections'], ['reglages', '⚙️', 'Réglages']];
+const PAGES = [['dashboard', '🏠', 'Tableau de bord'], ['enveloppes', '🗂️', 'Enveloppes'], ['mois', '🗓️', 'Ce mois-ci'], ['pea', '📈', 'PEA'], ['projections', '🔭', 'Projections'], ['reglages', '⚙️', 'Réglages']];
 const ui = { year: new Date().getFullYear(), open: null, mois: null };
-const page = () => { const p = location.hash.slice(1); return PAGES.some(x => x[0] === p) ? p : 'dashboard'; };
+const page = () => { const p = location.hash.slice(1) === 'revenus' ? 'mois' : location.hash.slice(1); return PAGES.some(x => x[0] === p) ? p : 'dashboard'; };
 // « Comme le système » laisse décider le navigateur (ou claude.ai) ; un choix explicite pose data-theme.
 function applyTheme() {
   const t = db.settings.theme, root = document.documentElement;
@@ -394,16 +375,16 @@ VIEWS.dashboard = () => {
   const now = nowMonth(), s = db.settings, envs = activeEnvs(), total = totalSavings();
   const pea = peaEnvelope(), adj = pea && db.peaLines.length ? peaTotals().value - balanceOf(movesOf(pea.id)) : 0;
   const hist = savingsHistory(db.movements, now, adj), prev = hist.length > 1 ? hist.at(-2).total : null;
-  const avg = avgTransfer(db.salaries), buf = proBuffer(db.incomes, db.salaries, s.proOpening, avg), prov = provisionStates(db.incomes, db.provisionPayments), left = prov.reduce((a, p) => a + Math.max(0, p.remaining), 0);
+  const y = now.slice(0, 4), mt = sumSplits(db.incomes.filter(i => i.date.startsWith(now))), yt = sumSplits(db.incomes.filter(i => i.date.startsWith(y)));
   let h = head('Tableau de bord', monthLabel(now).replace(/^./, c => c.toUpperCase()));
   if (!db.envelopes.length && !db.incomes.length) h += `<div class="banner">Bienvenue ! Crée tes enveloppes, ajoute un encaissement, ou essaie avec des données d'exemple. <button class="ghost" data-act="demoOn">Voir la démo</button>${store.get(KEYS.legacy) && !demo ? ` <button class="ghost" data-act="importLegacy">Importer l'ancien outil</button>` : ''}</div>`;
   h += `<div class="grid g3">${stat('Épargne totale', eur0(total), prev === null ? 'Somme de tes enveloppes' : `<span class="${total - prev >= 0 ? 'good' : 'bad'}">${total - prev >= 0 ? '+' : '−'} ${eur0(Math.abs(total - prev))}</span> depuis le mois dernier`)}
-    ${stat('Tampon du compte pro', eur0(buf.buffer), bufferHint(buf, avg), buf.buffer < 0 ? 'bad' : avg && buf.monthsCovered < 1 ? 'warn' : '')}
-    ${stat('Provisions restant à payer', eur0(left), 'URSSAF, TVA et impôt')}</div>`;
+    ${stat(`Il te reste en ${MONTHS[+now.slice(5) - 1]}`, eur0(mt.net), mt.ttc ? `sur ${eur0(mt.ttc)} encaissés` : '<a href="#mois">Ajouter un encaissement</a>')}
+    ${stat(`À mettre de côté en ${y}`, eur0(yt.urssaf + yt.tva + yt.impot), 'URSSAF, TVA et impôt')}</div>`;
   h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Évolution de l'épargne</h2><p>Fin de chaque mois${adj ? ', valeur actuelle du PEA pour le dernier point' : ''}</p></div></div>${hist.length > 1 ? lineChart([{ name: 'Épargne', color: '#6366f1', values: hist.map(p => p.total) }], hist.map(p => MONTHS_S[+p.month.slice(5) - 1] + (p.month.endsWith('-01') ? ' ' + p.month.slice(2, 4) : '')), { area: true }) : empty('La courbe apparaîtra après deux mois de mouvements.')}</div>`;
   h += `<div class="head" style="margin:28px 0 14px"><h2 style="font-size:18px">Objectifs</h2><a class="btn" href="#enveloppes">Gérer</a></div>`;
   h += envs.length ? `<div class="grid gauto">${envs.map(goalCard).join('')}</div>` : empty('Aucune enveloppe pour l\'instant. <a href="#enveloppes">Créer une enveloppe</a>');
-  h += `<div class="card" style="margin-top:14px"><div class="card-head"><div><h2>Provisions sur le compte pro</h2><p>Ce que tu as mis de côté, ce qui est déjà payé et ce qui reste dû</p></div><a class="btn" href="#revenus">Revenus</a></div><div class="scroll"><table><thead><tr><th>Organisme</th><th class="n">Mis de côté</th><th class="n">Payé</th><th class="n">Reste à payer</th></tr></thead><tbody>${prov.filter(p => p.provisioned || p.paid).map(p => `<tr><td>${KINDS[p.kind]}</td><td class="n">${eur(p.provisioned)}</td><td class="n">${eur(p.paid)}</td><td class="n ${p.remaining < 0 ? 'warn' : ''}">${eur(p.remaining)}</td></tr>`).join('') || `<tr><td colspan="4" class="muted">Aucun encaissement saisi.</td></tr>`}</tbody></table></div><p class="muted" style="margin:10px 0 0">Un reste négatif veut dire que tu as payé plus que ce qui était provisionné : vérifie tes taux dans les réglages.</p></div>`;
+  h += `<div class="card" style="margin-top:14px"><div class="card-head"><div><h2>À mettre de côté pour l'URSSAF, la TVA et l'impôt</h2><p>Calculé à partir de tes encaissements</p></div><a class="btn" href="#mois">Ce mois-ci</a></div><div class="scroll"><table><thead><tr><th>Pour</th><th class="n">${MONTHS[+now.slice(5) - 1]}</th><th class="n">Année ${y}</th></tr></thead><tbody>${[['urssaf', 'URSSAF'], ...(yt.tva ? [['tva', 'TVA']] : []), ['impot', 'Impôt (provision)']].map(([k, l]) => `<tr><td>${l}</td><td class="n">${eur(mt[k])}</td><td class="n">${eur(yt[k])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n">${eur(mt.urssaf + mt.tva + mt.impot)}</td><td class="n">${eur(yt.urssaf + yt.tva + yt.impot)}</td></tr></tfoot></table></div></div>`;
   return h;
 };
 function goalCard(e) {
@@ -429,30 +410,14 @@ function envBlock(e) {
     ${open ? `<div class="scroll" style="margin-top:12px">${moves.length ? `<table><thead><tr><th>Date</th><th>Type</th><th class="n">Montant</th><th>Note</th><th></th></tr></thead><tbody>${moves.map(m => `<tr><td>${frDate(m.date)}</td><td>${MOVE_TYPES[m.type]}</td><td class="n ${m.type === 'retrait' ? 'bad' : ''}">${m.type === 'retrait' ? '−' : '+'} ${eur(m.amount)}</td><td>${esc(m.note)}</td><td class="n"><button class="ghost" data-act="moveEdit" data-id="${m.id}">Modifier</button></td></tr>`).join('')}</tbody></table>` : empty('Aucun mouvement.')}</div>` : ''}</div>`;
 }
 
-VIEWS.revenus = () => {
-  const y = String(ui.year), s = db.settings, list = db.incomes.filter(i => i.date.startsWith(y)).sort((a, b) => b.date.localeCompare(a.date)), t = sumSplits(list);
-  const avg = avgTransfer(db.salaries), buf = proBuffer(db.incomes, db.salaries, s.proOpening, avg);
-  const capRatio = t.ht / s.microCap, tvaRatio = t.ht / s.tvaThreshold, franchise = s.tvaRate === 0;
-  let h = head('Revenus', 'Encaissements clients, provisions et tampon du compte pro', `<div class="row"><button class="ghost" data-act="yearPrev" aria-label="Année précédente">‹</button><b>${y}</b><button class="ghost" data-act="yearNext" aria-label="Année suivante">›</button><button class="primary" data-act="incomeNew">+ Encaissement</button></div>`);
-  if (capRatio >= .9) h += `<div class="banner ${capRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(capRatio * 100)} du plafond micro (${eur0(s.microCap)}).</div>`;
-  if (franchise && tvaRatio >= .9) h += `<div class="banner ${tvaRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(tvaRatio * 100)} du seuil majoré de TVA (${eur0(s.tvaThreshold)}).</div>`;
-  h += `<div class="grid g3">${stat(`CA HT ${y}`, eur0(t.ht), `${pct(capRatio * 100)} du plafond micro`)}${stat('À mettre de côté', eur0(t.urssaf + t.tva + t.impot), `URSSAF ${eur0(t.urssaf)}${t.tva ? ` · TVA ${eur0(t.tva)}` : ''} · impôt ${eur0(t.impot)}`)}${stat('Tampon du compte pro', eur0(buf.buffer), bufferHint(buf, avg), buf.buffer < 0 ? 'bad' : '')}</div>`;
-  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Plafonds</h2></div></div><div class="grid ${franchise ? 'g2' : ''}" style="margin:0"><div><div class="row spread muted"><span>Plafond micro BNC</span><span class="num">${eur0(t.ht)} / ${eur0(s.microCap)}</span></div>${bar(capRatio, capRatio >= 1 ? 'var(--bad)' : capRatio >= .9 ? 'var(--warn)' : 'var(--accent)')}</div>${franchise ? `<div><div class="row spread muted"><span>Seuil majoré de TVA</span><span class="num">${eur0(t.ht)} / ${eur0(s.tvaThreshold)}</span></div>${bar(tvaRatio, tvaRatio >= 1 ? 'var(--bad)' : tvaRatio >= .9 ? 'var(--warn)' : 'var(--accent)')}</div>` : ''}</div>${franchise ? '' : '<p class="muted" style="margin:10px 0 0">Tu factures la TVA : le seuil de franchise ne te concerne pas.</p>'}</div>`;
-  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Encaissements ${y}</h2><p>Saisis le montant reçu TTC : HT, TVA, URSSAF et impôt sont calculés.</p></div></div>${list.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Client</th><th class="n">Reçu TTC</th><th class="n hide-sm">HT</th>${t.tva ? '<th class="n hide-sm">TVA</th>' : ''}<th class="n hide-sm">URSSAF</th><th class="n hide-sm">Impôt</th><th class="n">Net</th><th></th></tr></thead><tbody>${list.map(i => { const p = splitIncome(i); return `<tr><td>${frDate(i.date)}</td><td>${esc(i.client)}</td><td class="n">${eur(p.ttc)}</td><td class="n hide-sm">${eur(p.ht)}</td>${t.tva ? `<td class="n hide-sm">${eur(p.tva)}</td>` : ''}<td class="n hide-sm">${eur(p.urssaf)}</td><td class="n hide-sm">${eur(p.impot)}</td><td class="n"><b>${eur(p.net)}</b></td><td class="n"><button class="ghost" data-act="incomeEdit" data-id="${i.id}">Modifier</button></td></tr>`; }).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">${eur(t.ttc)}</td><td class="n hide-sm">${eur(t.ht)}</td>${t.tva ? `<td class="n hide-sm">${eur(t.tva)}</td>` : ''}<td class="n hide-sm">${eur(t.urssaf)}</td><td class="n hide-sm">${eur(t.impot)}</td><td class="n">${eur(t.net)}</td><td></td></tr></tfoot></table></div>` : empty('Aucun encaissement cette année.')}</div>`;
-  const pays = db.provisionPayments.filter(p => p.date.startsWith(y)).sort((a, b) => b.date.localeCompare(a.date)), sal = db.salaries.filter(p => p.month.startsWith(y)).sort((a, b) => b.month.localeCompare(a.month));
-  h += `<div class="grid g2"><div class="card"><div class="card-head"><div><h2>Paiements URSSAF, TVA, impôt</h2><p>Ce que tu as réellement payé</p></div><button data-act="payNew">+ Paiement</button></div>${pays.length ? pays.map(p => `<div class="list-row"><div>${KINDS[p.kind]}<div class="muted">${frDate(p.date)}${p.note ? ' · ' + esc(p.note) : ''}</div></div><div class="row"><b class="num">${eur(p.amount)}</b><button class="ghost" data-act="payEdit" data-id="${p.id}">Modifier</button></div></div>`).join('') : empty('Aucun paiement.')}</div>
-    <div class="card"><div class="card-head"><div><h2>Virements vers mon compte perso</h2><p>Ce que tu t'es versé depuis le compte pro, mois par mois</p></div><button data-act="salNew">+ Virement</button></div>${sal.length ? sal.map(p => `<div class="list-row"><div>${monthLabel(p.month)}</div><div class="row"><b class="num">${eur(p.amount)}</b><button class="ghost" data-act="salEdit" data-id="${p.id}">Modifier</button></div></div>`).join('') : empty('Aucun virement enregistré.')}</div></div>`;
-  return h;
-};
-
 VIEWS.mois = () => {
   const now = nowMonth(), k = ui.mois || now, envs = activeEnvs(), done = db.movements.filter(m => m.ritual === k);
-  const list = db.incomes.filter(i => i.date.startsWith(k)), t = sumSplits(list), recorded = db.salaries.filter(x => x.month === k).reduce((a, x) => a + x.amount, 0);
+  const list = db.incomes.filter(i => i.date.startsWith(k)), t = sumSplits(list);
   let h = head('Ce mois-ci', 'Tes encaissements du mois, ce que tu dois, et où tu ranges le reste', `<div class="row"><button class="ghost" data-act="moisPrev" aria-label="Mois précédent">‹</button><b style="min-width:130px;text-align:center">${monthLabel(k).replace(/^./, c => c.toUpperCase())}</b><button class="ghost" data-act="moisNext" aria-label="Mois suivant" ${k >= now ? 'disabled' : ''}>›</button></div>`);
   // 1. Encaissé
   h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>1. Encaissé en ${monthLabel(k)}</h2><p>${list.length ? `${list.length} encaissement${list.length > 1 ? 's' : ''}` : 'Rien de saisi pour ce mois'}</p></div><button ${list.length ? '' : 'class="primary"'} data-act="incomeNewMonth">+ Encaissement</button></div>
     ${list.map(i => `<div class="list-row"><div>${esc(i.client) || 'Encaissement'}<div class="muted">${frDate(i.date)}</div></div><div class="row"><b class="num">${eur(splitIncome(i).ttc)}</b><button class="ghost" data-act="incomeEdit" data-id="${i.id}">Modifier</button></div></div>`).join('')}</div>`;
-  if (!list.length) return h + empty('Ajoute ce que tu as encaissé ce mois-ci : l\'outil calculera ce que tu dois et ce qu\'il te reste à répartir.');
+  if (!list.length) return h + empty('Ajoute ce que tu as encaissé ce mois-ci : l\'outil calculera ce que tu dois et ce qu\'il te reste à répartir.') + yearSummary(k);
   // 2. Ce que tu dois
   h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>2. Ce que tu dois mettre de côté</h2><p>Sur le compte pro, jusqu'aux déclarations</p></div></div>
     <div class="list-row"><span>Encaissé TTC</span><b class="num">${eur(t.ttc)}</b></div>
@@ -463,16 +428,32 @@ VIEWS.mois = () => {
   // 3. Répartition
   if (done.length) {
     const sum = done.reduce((a, m) => a + m.amount, 0);
-    return h + `<div class="banner good">✓ ${monthLabel(k).replace(/^./, c => c.toUpperCase())} validé : ${eur(sum)} rangés dans tes enveloppes, ${eur(t.net - sum)} pour ta vie courante.</div><div class="card">${done.map(m => { const e = db.envelopes.find(x => x.id === m.envelopeId); return `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e?.color ?? '#999'}22">${esc(e?.emoji ?? '•')}</span>${esc(e?.name ?? 'Enveloppe supprimée')}</div><b class="num">${eur(m.amount)}</b></div>`; }).join('')}<div class="actions"><button class="danger" data-act="ritualUndo">Annuler la validation</button></div></div>`;
+    return h + `<div class="banner good">✓ ${monthLabel(k).replace(/^./, c => c.toUpperCase())} validé : ${eur(sum)} rangés dans tes enveloppes, ${eur(t.net - sum)} pour ta vie courante.</div><div class="card">${done.map(m => { const e = db.envelopes.find(x => x.id === m.envelopeId); return `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e?.color ?? '#999'}22">${esc(e?.emoji ?? '•')}</span>${esc(e?.name ?? 'Enveloppe supprimée')}</div><b class="num">${eur(m.amount)}</b></div>`; }).join('')}<div class="actions"><button class="danger" data-act="ritualUndo">Annuler la validation</button></div></div>` + yearSummary(k);
   }
   const rows = envs.map(e => ({ e, ...advisedFor(e, k) })), planned = rows.reduce((a, r) => a + r.amount, 0);
   h += `<form id="ritual" class="card" data-total="${t.net}"><div class="card-head"><div><h2>3. Où je range mes ${eur0(t.net)}</h2><p>Montants conseillés d'après tes objectifs. Change-les librement.</p></div></div>
     ${rows.length ? rows.map(({ e, amount, note }) => `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e.color}22">${esc(e.emoji)}</span><div><b>${esc(e.name)}</b><div class="muted">${note}</div></div></div><input name="env_${e.id}" inputmode="decimal" aria-label="Montant pour ${esc(e.name)}" value="${toInput(amount)}" style="width:130px;text-align:right" data-plan></div>`).join('') : `<div class="list-row"><span class="muted">Aucune enveloppe : <a href="#enveloppes">crée-en une</a>, avec un objectif et une date si tu veux un montant conseillé.</span></div>`}
     <div class="list-row"><div class="env-head"><span class="emoji" style="background:var(--muted)">🛒</span><div><b>Reste pour ta vie courante</b><div class="muted">Ce qui ne va dans aucune enveloppe</div></div></div><b class="num ${t.net - planned < 0 ? 'bad' : ''}" id="living" style="font-size:18px">${eur(t.net - planned)}</b></div>
-    ${recorded ? '' : `<div class="list-row"><label class="row" style="font-size:14px"><input type="checkbox" name="record" checked> Enregistrer ${eur(t.net)} comme viré de mon compte pro vers mon compte perso</label></div>`}
     <div class="actions"><button class="primary">Valider ${monthLabel(k)}</button></div></form>`;
-  return h;
+  return h + yearSummary(k);
 };
+
+// Synthèse de l'année du mois affiché : totaux, plafonds, et un tableau mois par mois (cliquer une ligne ouvre ce mois).
+function yearSummary(k) {
+  const y = k.slice(0, 4), s = db.settings, t = sumSplits(db.incomes.filter(i => i.date.startsWith(y)));
+  const capRatio = t.ht / s.microCap, tvaRatio = t.ht / s.tvaThreshold, franchise = s.tvaRate === 0;
+  const months = MONTHS.map((_, i) => `${y}-${pad(i + 1)}`).filter(m => db.incomes.some(x => x.date.startsWith(m)));
+  const stored = m => db.movements.filter(x => x.ritual === m).reduce((a, x) => a + x.amount, 0);
+  let h = `<div class="head" style="margin:48px 0 14px"><div><h1 style="font-size:22px">Synthèse ${y}</h1><p class="sub">Tous tes mois, calculés automatiquement</p></div></div>`;
+  if (!months.length) return h + empty(`Aucun encaissement en ${y}.`);
+  if (capRatio >= .9) h += `<div class="banner ${capRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(capRatio * 100)} du plafond micro (${eur0(s.microCap)}).</div>`;
+  if (franchise && tvaRatio >= .9) h += `<div class="banner ${tvaRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(tvaRatio * 100)} du seuil majoré de TVA (${eur0(s.tvaThreshold)}).</div>`;
+  h += `<div class="grid g3">${stat(`CA HT ${y}`, eur0(t.ht), `${pct(capRatio * 100)} du plafond micro (${eur0(s.microCap)})`)}${stat('Mis de côté', eur0(t.urssaf + t.tva + t.impot), `URSSAF ${eur0(t.urssaf)}${t.tva ? ` · TVA ${eur0(t.tva)}` : ''} · impôt ${eur0(t.impot)}`)}${stat('Il t\'est resté', eur0(t.net), `dont ${eur0(months.reduce((a, m) => a + stored(m), 0))} rangés dans tes enveloppes`)}</div>`;
+  h += `<div class="card" style="margin-bottom:14px"><div class="row spread muted"><span>Plafond micro BNC</span><span class="num">${eur0(t.ht)} / ${eur0(s.microCap)}</span></div>${bar(capRatio, capRatio >= 1 ? 'var(--bad)' : capRatio >= .9 ? 'var(--warn)' : 'var(--accent)')}${franchise ? `<div class="row spread muted" style="margin-top:12px"><span>Seuil majoré de TVA</span><span class="num">${eur0(t.ht)} / ${eur0(s.tvaThreshold)}</span></div>${bar(tvaRatio, tvaRatio >= 1 ? 'var(--bad)' : tvaRatio >= .9 ? 'var(--warn)' : 'var(--accent)')}` : ''}</div>`;
+  const row = (label, x, m) => `<td class="n">${eur(x.ttc)}</td>${t.tva ? `<td class="n hide-sm">${eur(x.tva)}</td>` : ''}<td class="n hide-sm">${eur(x.urssaf)}</td><td class="n hide-sm">${eur(x.impot)}</td><td class="n"><b>${eur(x.net)}</b></td><td class="n hide-sm">${m === null ? eur(months.reduce((a, mm) => a + stored(mm), 0)) : stored(m) ? eur(stored(m)) : '<span class="muted">À faire</span>'}</td>`;
+  h += `<div class="card"><div class="card-head"><div><h2>Mois par mois</h2><p>Clique sur un mois pour l'ouvrir en haut de la page</p></div></div><div class="scroll"><table><thead><tr><th>Mois</th><th class="n">Encaissé TTC</th>${t.tva ? '<th class="n hide-sm">TVA</th>' : ''}<th class="n hide-sm">URSSAF</th><th class="n hide-sm">Impôt</th><th class="n">Il te reste</th><th class="n hide-sm">Rangé</th></tr></thead><tbody>${months.map(m => `<tr class="pick ${m === k ? 'sel' : ''}" data-act="pickMonth" data-v="${m}" tabindex="0"><td>${MONTHS[+m.slice(5) - 1].replace(/^./, c => c.toUpperCase())}</td>${row('', sumSplits(db.incomes.filter(i => i.date.startsWith(m))), m)}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${row('', t, null)}</tr></tfoot></table></div></div>`;
+  return h;
+}
 
 VIEWS.pea = () => {
   const s = db.settings, t = peaTotals(), gain = t.value - t.invested, gp = t.invested ? gain / t.invested * 100 : 0;
@@ -509,7 +490,6 @@ VIEWS.reglages = () => {
     <label class="f">URSSAF + CFP (% du CA HT)<input name="urssafRate" inputmode="decimal" value="${n(s.urssafRate)}"></label>
     <label class="f">Provision impôt (% du CA HT)<input name="taxRate" inputmode="decimal" value="${n(s.taxRate)}"></label>
     <label class="f">TVA facturée (%)<input name="tvaRate" inputmode="decimal" value="${n(s.tvaRate)}"><span class="hint">0 si tu es en franchise de TVA</span></label>
-    <label class="f">Déjà sur le compte pro au départ (€)<input name="proOpening" inputmode="decimal" value="${toInput(s.proOpening)}"><span class="hint">Pour un tampon juste dès le début</span></label>
     <label class="f">Date d'ouverture du PEA<input name="peaOpenedAt" type="date" value="${esc(s.peaOpenedAt)}"></label>
     <label class="f">Seuil majoré de TVA (€)<input name="tvaThreshold" inputmode="decimal" value="${toInput(s.tvaThreshold)}"></label>
     <label class="f">Plafond micro BNC (€)<input name="microCap" inputmode="decimal" value="${toInput(s.microCap)}"></label>
@@ -583,27 +563,6 @@ function incomeDialog(i, defaultDate) {
     return true;
   }, i ? `<button type="button" class="danger" data-act="incomeDel" data-id="${i.id}" style="margin-right:auto">Supprimer</button>` : '');
 }
-function payDialog(p) {
-  openDialog(p ? 'Modifier le paiement' : 'Paiement effectué', `<div class="form">
-    <label class="f">Organisme<select name="kind">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${p?.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-    <label class="f">Date<input name="date" type="date" value="${p?.date ?? today()}"></label>
-    <label class="f">Montant (€)<input name="amount" inputmode="decimal" required autofocus value="${toInput(p?.amount)}"></label>
-    <label class="f">Note<input name="note" placeholder="T3 2026…" value="${esc(p?.note)}"></label></div>`, v => {
-    const amount = money(v.amount, { required: true, min: 1 });
-    if (amount == null) return fail('Indique un montant positif.');
-    const data = { kind: v.kind, date: v.date || today(), amount, note: v.note.trim() };
-    if (p) Object.assign(p, data); else db.provisionPayments.push({ id: uid(), ...data });
-    return true;
-  }, p ? `<button type="button" class="danger" data-act="payDel" data-id="${p.id}" style="margin-right:auto">Supprimer</button>` : '');
-}
-function salDialog(p) {
-  openDialog(p ? 'Modifier le virement' : 'Virement vers mon compte perso', `<div class="form"><label class="f">Mois<input name="month" type="month" value="${p?.month ?? nowMonth()}"></label><label class="f">Montant (€)<input name="amount" inputmode="decimal" value="${toInput(p?.amount ?? monthNet(db.incomes, nowMonth()))}"></label></div>`, v => {
-    const amount = money(v.amount, { required: true, min: 1 });
-    if (amount == null || !v.month) return fail('Indique un mois et un montant positif.');
-    if (p) Object.assign(p, { month: v.month, amount }); else db.salaries.push({ id: uid(), month: v.month, amount });
-    return true;
-  }, p ? `<button type="button" class="danger" data-act="salDel" data-id="${p.id}" style="margin-right:auto">Supprimer</button>` : '');
-}
 function lineDialog(l) {
   openDialog(l ? 'Modifier la ligne' : 'Nouvelle ligne', `<div class="form">
     <label class="f full">Nom<input name="name" value="${esc(l?.name)}" placeholder="ETF Monde" required></label>
@@ -655,13 +614,10 @@ function importData(text) {
 }
 function demoData() {
   const d = EMPTY(), y = new Date().getFullYear(), now = new Date().getMonth() + 1;
-  Object.assign(d.settings, { proOpening: 500000, peaOpenedAt: `${y - 2}-03-15` });
+  Object.assign(d.settings, { peaOpenedAt: `${y - 2}-03-15` });
   for (let m = 1; m <= now; m++) {
     if (m !== 8) d.incomes.push({ id: uid(), date: `${y}-${pad(m)}-05`, client: m % 2 ? 'Studio Nord' : 'Agence Brume', amountTTC: 792000, tvaRate: 20, urssafRate: 25.8, taxRate: 10.5 });
-    // Tu te verses à peu près ce que le mois d'avant t'a rapporté ; rien en septembre après un mois d'août sans client.
-    if (m < now && m !== 9) d.salaries.push({ id: uid(), month: `${y}-${pad(m)}`, amount: m === 1 ? 350000 : 420000 });
   }
-  d.provisionPayments.push({ id: uid(), date: `${y}-04-30`, kind: 'urssaf', amount: 510840, note: 'T1' }, { id: uid(), date: `${y}-07-31`, kind: 'urssaf', amount: 510840, note: 'T2' }, { id: uid(), date: `${y}-10-31`, kind: 'urssaf', amount: 340560, note: 'T3' });
   const envs = [
     { name: 'Épargne de sécurité', account: 'livretA', target: 1260000, targetDate: null, monthlyPlan: 60000, color: '#10b981', emoji: '🛟' },
     { name: 'Voyage Amérique du Sud', account: 'ldds', target: 480000, targetDate: `${y + 1}-11`, monthlyPlan: 25000, color: '#f59e0b', emoji: '✈️' },
@@ -669,7 +625,7 @@ function demoData() {
   ].map((e, i) => ({ id: uid(), ...e, archived: false, order: i, createdAt: `${y}-01-01` }));
   d.envelopes = envs;
   d.movements.push({ id: uid(), envelopeId: envs[0].id, date: `${y}-01-01`, type: 'versement', amount: 300000, note: 'Solde de départ' }, { id: uid(), envelopeId: envs[0].id, date: `${y}-01-02`, type: 'interets', amount: 7200, note: 'Intérêts' });
-  for (let m = 1; m < now; m++) for (const e of envs) if (!(m === 8 && e.account === 'ldds')) d.movements.push({ id: uid(), envelopeId: e.id, date: `${y}-${pad(m)}-01`, type: 'versement', amount: e.monthlyPlan, note: '' });
+  for (let m = 1; m < now; m++) for (const e of envs) if (!(m === 8 && e.account === 'ldds')) d.movements.push({ id: uid(), envelopeId: e.id, date: `${y}-${pad(m)}-28`, type: 'versement', amount: e.monthlyPlan, note: `Versement de ${MONTHS[m - 1]} ${y}`, ritual: `${y}-${pad(m)}` });
   d.peaLines.push({ id: uid(), name: 'ETF Monde', invested: 600000, currentValue: 662000, updatedAt: today() }, { id: uid(), name: 'ETF Émergents', invested: 170000, currentValue: 176500, updatedAt: today() });
   return d;
 }
@@ -701,18 +657,13 @@ const actions = {
   toggleHist: t => { ui.open = ui.open === t.dataset.id ? null : t.dataset.id; render(); },
   incomeNew: () => incomeDialog(null),
   incomeNewMonth: () => { const k = ui.mois || nowMonth(); incomeDialog(null, k === nowMonth() ? today() : `${k}-01`); },
+  pickMonth: t => { ui.mois = t.dataset.v >= nowMonth() ? null : t.dataset.v; render(); scrollTo(0, 0); },
   moisPrev: () => { ui.mois = addMonths(ui.mois || nowMonth(), -1); render(); },
   moisNext: () => { const n = addMonths(ui.mois || nowMonth(), 1); ui.mois = n >= nowMonth() ? null : n; render(); },
   incomeEdit: t => incomeDialog(byId(db.incomes, t.dataset.id)),
   incomeDel: async t => { if (await ask('Supprimer cet encaissement ?', 'Supprimer')) { db.incomes = db.incomes.filter(i => i.id !== t.dataset.id); closeDialog(); commit('Encaissement supprimé.'); } },
-  payNew: () => payDialog(null),
-  payEdit: t => payDialog(byId(db.provisionPayments, t.dataset.id)),
-  payDel: async t => { if (await ask('Supprimer ce paiement ?', 'Supprimer')) { db.provisionPayments = db.provisionPayments.filter(p => p.id !== t.dataset.id); closeDialog(); commit('Paiement supprimé.'); } },
-  salNew: () => salDialog(null),
-  salEdit: t => salDialog(byId(db.salaries, t.dataset.id)),
-  salDel: async t => { if (await ask('Supprimer ce virement ?', 'Supprimer')) { db.salaries = db.salaries.filter(p => p.id !== t.dataset.id); closeDialog(); commit('Virement supprimé.'); } },
   yearPrev: () => { ui.year--; render(); }, yearNext: () => { ui.year++; render(); },
-  ritualUndo: async () => { const k = ui.mois || nowMonth(); if (await ask(`Annuler les versements de ${monthLabel(k)} ? Le virement vers ton compte perso reste enregistré.`)) { db.movements = db.movements.filter(m => m.ritual !== k); commit('Validation annulée.'); } },
+  ritualUndo: async () => { const k = ui.mois || nowMonth(); if (await ask(`Annuler les versements de ${monthLabel(k)} ? Tes encaissements restent en place.`)) { db.movements = db.movements.filter(m => m.ritual !== k); commit('Validation annulée.'); } },
   lineNew: () => lineDialog(null),
   lineEdit: t => lineDialog(byId(db.peaLines, t.dataset.id)),
   lineDel: async t => { if (await ask('Supprimer cette ligne ?', 'Supprimer')) { db.peaLines = db.peaLines.filter(l => l.id !== t.dataset.id); closeDialog(); commit('Ligne supprimée.'); } },
@@ -731,20 +682,18 @@ document.addEventListener('submit', ev => {
   if (f.id === 'dlgForm') { if (dlgSubmit && dlgSubmit(v) === true) { closeDialog(); commit('Enregistré.'); } return; }
   if (f.id === 'settings') {
     const pctOk = x => { const n = parseNum(x); return n !== null && n >= 0 && n < 100 ? n : null; };
-    const r = { urssafRate: pctOk(v.urssafRate), taxRate: pctOk(v.taxRate), tvaRate: pctOk(v.tvaRate), proOpening: money(v.proOpening, { min: -1e12 }), tvaThreshold: money(v.tvaThreshold), microCap: money(v.microCap) };
+    const r = { urssafRate: pctOk(v.urssafRate), taxRate: pctOk(v.taxRate), tvaRate: pctOk(v.tvaRate), tvaThreshold: money(v.tvaThreshold), microCap: money(v.microCap) };
     const bad = Object.entries(r).find(([, x]) => x === null || x === undefined);
     if (bad) return toast('Un réglage est vide ou illisible.');
     Object.assign(db.settings, r, { peaOpenedAt: v.peaOpenedAt || '', theme: v.theme });
     return commit('Réglages enregistrés.');
   }
   if (f.id === 'ritual') {
-    const k = ui.mois || nowMonth(), envs = activeEnvs(), amounts = envs.map(e => [e, money(v['env_' + e.id]) ?? 0]), transfer = monthNet(db.incomes, k);
+    const k = ui.mois || nowMonth(), envs = activeEnvs(), amounts = envs.map(e => [e, money(v['env_' + e.id]) ?? 0]);
     if (amounts.some(([, a]) => a === undefined)) return toast('Un montant est illisible.');
-    const record = v.record && transfer > 0;
-    if (!record && !amounts.some(([, a]) => a > 0)) return toast('Rien à enregistrer : indique un montant.');
+    if (!amounts.some(([, a]) => a > 0)) return toast('Indique au moins un montant à ranger dans une enveloppe.');
     for (const [e, a] of amounts) if (a > 0) db.movements.push({ id: uid(), envelopeId: e.id, date: today(), type: 'versement', amount: a, note: `Versement de ${monthLabel(k)}`, ritual: k });
-    if (record) db.salaries.push({ id: uid(), month: k, amount: transfer });
-    return commit(record && !amounts.some(([, a]) => a > 0) ? 'Virement enregistré.' : 'Mois validé.');
+    return commit('Mois validé.');
   }
   if (f.id === 'proj') {
     const m = money(v.monthly) ?? 0, y = parseInt(v.years, 10), r = parseNum(v.rate), st = money(v.start) ?? 0;
