@@ -151,7 +151,7 @@ details > summary { cursor: pointer; color: var(--text-2); font-size: 14px; }
 // Tout est en centimes. Stockage local du navigateur (localStorage), une clé pour les vraies données, une pour la démo.
 const KEYS = { real: 'ma-poche-v2', demo: 'ma-poche-v2-demo', mode: 'ma-poche-v2-mode', legacy: 'suivi-facturation-v1' };
 const DEFAULT_SETTINGS = { urssafRate: 25.8, taxRate: 10.5, tvaRate: 20, tvaThreshold: 4125000, microCap: 8360000, peaOpenedAt: '', theme: 'system' };
-const EMPTY = () => ({ v: 2, settings: { ...DEFAULT_SETTINGS }, incomes: [], salaries: [], provisionPayments: [], envelopes: [], movements: [], peaLines: [] });
+const EMPTY = () => ({ v: 2, settings: { ...DEFAULT_SETTINGS }, incomes: [], salaries: [], provisionPayments: [], envelopes: [], movements: [], peaLines: [], peaHistory: [] });
 const ACCOUNTS = { livretA: 'Livret A', ldds: 'LDDS', pea: 'PEA', autre: 'Autre' };
 const MOVE_TYPES = { versement: 'Versement', retrait: 'Retrait', interets: 'Intérêts', plusvalue: 'Plus-value' };
 const KINDS = { urssaf: 'URSSAF', tva: 'TVA', impot: 'Impôt' };
@@ -309,6 +309,11 @@ function savingsHistory(moves, now, adjustNow = 0) {
 }
 // Le PEA : la valeur saisie ligne par ligne remplace la somme des mouvements pour la première enveloppe PEA.
 const peaEnvelope = () => db.envelopes.find(e => e.account === 'pea' && !e.archived);
+// Une valeur de PEA par mois : la dernière saisie du mois remplace la précédente.
+function recordPea(month) {
+  const t = peaTotals(), row = { month, value: t.value, invested: t.invested };
+  db.peaHistory = (db.peaHistory || []).filter(x => x.month !== month).concat(row).sort((a, b) => a.month.localeCompare(b.month));
+}
 const peaTotals = () => ({ invested: db.peaLines.reduce((a, l) => a + l.invested, 0), value: db.peaLines.reduce((a, l) => a + l.currentValue, 0) });
 const movesOf = id => db.movements.filter(m => m.envelopeId === id);
 function envValue(env) {
@@ -427,16 +432,46 @@ VIEWS.mois = () => {
     <div class="list-row"><b>Il te reste</b><b class="num good" style="font-size:20px">${eur(t.net)}</b></div></div>`;
   // 3. Répartition
   if (done.length) {
-    const sum = done.reduce((a, m) => a + m.amount, 0);
-    return h + `<div class="banner good">✓ ${monthLabel(k).replace(/^./, c => c.toUpperCase())} validé : ${eur(sum)} rangés dans tes enveloppes, ${eur(t.net - sum)} pour ta vie courante.</div><div class="card">${done.map(m => { const e = db.envelopes.find(x => x.id === m.envelopeId); return `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e?.color ?? '#999'}22">${esc(e?.emoji ?? '•')}</span>${esc(e?.name ?? 'Enveloppe supprimée')}</div><b class="num">${eur(m.amount)}</b></div>`; }).join('')}<div class="actions"><button class="danger" data-act="ritualUndo">Annuler la validation</button></div></div>` + yearSummary(k);
+    const sum = done.reduce((a, m) => a + m.amount, 0), living = t.net - sum;
+    return h + `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>3. Ta répartition de ${monthLabel(k)}</h2><p class="good">✓ Mois validé</p></div></div>${done.map(m => { const e = db.envelopes.find(x => x.id === m.envelopeId); return `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e?.color ?? '#999'}22">${esc(e?.emoji ?? '•')}</span>${esc(e?.name ?? 'Enveloppe supprimée')}</div><b class="num">${eur(m.amount)}</b></div>`; }).join('')}
+      <div class="list-row"><div class="env-head"><span class="emoji" style="background:var(--muted)">🛒</span><div><b>Pour ta vie courante</b><div class="muted">Ce qui te reste pour vivre ce mois-ci</div></div></div><b class="num ${living < 0 ? 'bad' : 'good'}" style="font-size:22px">${eur(living)}</b></div>
+      <div class="actions"><button class="danger" data-act="ritualUndo">Annuler la validation</button></div></div>` + peaCard(k, false) + yearSummary(k);
   }
   const rows = envs.map(e => ({ e, ...advisedFor(e, k) })), planned = rows.reduce((a, r) => a + r.amount, 0);
   h += `<form id="ritual" class="card" data-total="${t.net}"><div class="card-head"><div><h2>3. Où je range mes ${eur0(t.net)}</h2><p>Montants conseillés d'après tes objectifs. Change-les librement.</p></div></div>
     ${rows.length ? rows.map(({ e, amount, note }) => `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e.color}22">${esc(e.emoji)}</span><div><b>${esc(e.name)}</b><div class="muted">${note}</div></div></div><input name="env_${e.id}" inputmode="decimal" aria-label="Montant pour ${esc(e.name)}" value="${toInput(amount)}" style="width:130px;text-align:right" data-plan></div>`).join('') : `<div class="list-row"><span class="muted">Aucune enveloppe : <a href="#enveloppes">crée-en une</a>, avec un objectif et une date si tu veux un montant conseillé.</span></div>`}
     <div class="list-row"><div class="env-head"><span class="emoji" style="background:var(--muted)">🛒</span><div><b>Reste pour ta vie courante</b><div class="muted">Ce qui ne va dans aucune enveloppe</div></div></div><b class="num ${t.net - planned < 0 ? 'bad' : ''}" id="living" style="font-size:18px">${eur(t.net - planned)}</b></div>
+    ${peaCard(k, true)}
     <div class="actions"><button class="primary">Valider ${monthLabel(k)}</button></div></form>`;
   return h + yearSummary(k);
 };
+
+// Valeur du PEA à reporter depuis l'app de ton courtier, ligne par ligne (une seule case si tu n'as pas encore de ligne).
+// Dans le formulaire du mois (inForm), elle part avec la validation ; sinon elle a son propre bouton.
+function peaCard(k, inForm) {
+  if (k !== nowMonth() || !(peaEnvelope() || db.peaLines.length)) return '';
+  const last = (db.peaHistory || []).at(-1);
+  const inputs = db.peaLines.length
+    ? db.peaLines.map(l => `<div class="list-row"><div><b>${esc(l.name)}</b><div class="muted">Valeur au ${frDate(l.updatedAt)} : ${eur(l.currentValue)}</div></div><input name="pea_${l.id}" inputmode="decimal" aria-label="Valeur actuelle de ${esc(l.name)}" value="${toInput(l.currentValue)}" style="width:130px;text-align:right"></div>`).join('')
+    : `<div class="list-row"><div><b>Valeur totale de ton PEA</b><div class="muted">Telle qu'affichée dans l'app de ton courtier</div></div><input name="pea_total" inputmode="decimal" aria-label="Valeur totale du PEA" placeholder="0,00" style="width:130px;text-align:right"></div>`;
+  const body = `<div class="card-head" style="margin-top:${inForm ? 18 : 0}px"><div><h2>${inForm ? '4. ' : ''}Valeur de ton PEA aujourd'hui</h2><p>Recopie-la depuis Trade Republic : elle sert à tracer ta courbe.${last ? ` Dernière : ${eur0(last.value)} en ${monthLabel(last.month)}.` : ''}</p></div></div>${inputs}`;
+  return inForm ? body : `<form id="peaValue" class="card" style="margin-bottom:14px">${body}<div class="actions"><button class="primary">Enregistrer la valeur</button></div></form>`;
+}
+// Enregistre les valeurs saisies ; renvoie false si un montant est illisible.
+function savePeaValues(v, month) {
+  if (!(peaEnvelope() || db.peaLines.length)) return true;
+  if (!db.peaLines.length) {
+    const total = money(v.pea_total);
+    if (total === undefined) return false;
+    if (total) db.peaLines.push({ id: uid(), name: 'Mon PEA', invested: peaEnvelope() ? balanceOf(movesOf(peaEnvelope().id)) : 0, currentValue: total, updatedAt: today() });
+  } else {
+    const vals = db.peaLines.map(l => [l, money(v['pea_' + l.id])]);
+    if (vals.some(([, x]) => x === undefined)) return false;
+    for (const [l, x] of vals) if (x != null && x !== l.currentValue) Object.assign(l, { currentValue: x, updatedAt: today() });
+  }
+  if (db.peaLines.length) recordPea(month);
+  return true;
+}
 
 // Synthèse de l'année du mois affiché : totaux, plafonds, et un tableau mois par mois (cliquer une ligne ouvre ce mois).
 function yearSummary(k) {
@@ -450,8 +485,16 @@ function yearSummary(k) {
   if (franchise && tvaRatio >= .9) h += `<div class="banner ${tvaRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(tvaRatio * 100)} du seuil majoré de TVA (${eur0(s.tvaThreshold)}).</div>`;
   h += `<div class="grid g3">${stat(`CA HT ${y}`, eur0(t.ht), `${pct(capRatio * 100)} du plafond micro (${eur0(s.microCap)})`)}${stat('Mis de côté', eur0(t.urssaf + t.tva + t.impot), `URSSAF ${eur0(t.urssaf)}${t.tva ? ` · TVA ${eur0(t.tva)}` : ''} · impôt ${eur0(t.impot)}`)}${stat('Il t\'est resté', eur0(t.net), `dont ${eur0(months.reduce((a, m) => a + stored(m), 0))} rangés dans tes enveloppes`)}</div>`;
   h += `<div class="card" style="margin-bottom:14px"><div class="row spread muted"><span>Plafond micro BNC</span><span class="num">${eur0(t.ht)} / ${eur0(s.microCap)}</span></div>${bar(capRatio, capRatio >= 1 ? 'var(--bad)' : capRatio >= .9 ? 'var(--warn)' : 'var(--accent)')}${franchise ? `<div class="row spread muted" style="margin-top:12px"><span>Seuil majoré de TVA</span><span class="num">${eur0(t.ht)} / ${eur0(s.tvaThreshold)}</span></div>${bar(tvaRatio, tvaRatio >= 1 ? 'var(--bad)' : tvaRatio >= .9 ? 'var(--warn)' : 'var(--accent)')}` : ''}</div>`;
-  const row = (label, x, m) => `<td class="n">${eur(x.ttc)}</td>${t.tva ? `<td class="n hide-sm">${eur(x.tva)}</td>` : ''}<td class="n hide-sm">${eur(x.urssaf)}</td><td class="n hide-sm">${eur(x.impot)}</td><td class="n"><b>${eur(x.net)}</b></td><td class="n hide-sm">${m === null ? eur(months.reduce((a, mm) => a + stored(mm), 0)) : stored(m) ? eur(stored(m)) : '<span class="muted">À faire</span>'}</td>`;
-  h += `<div class="card"><div class="card-head"><div><h2>Mois par mois</h2><p>Clique sur un mois pour l'ouvrir en haut de la page</p></div></div><div class="scroll"><table><thead><tr><th>Mois</th><th class="n">Encaissé TTC</th>${t.tva ? '<th class="n hide-sm">TVA</th>' : ''}<th class="n hide-sm">URSSAF</th><th class="n hide-sm">Impôt</th><th class="n">Il te reste</th><th class="n hide-sm">Rangé</th></tr></thead><tbody>${months.map(m => `<tr class="pick ${m === k ? 'sel' : ''}" data-act="pickMonth" data-v="${m}" tabindex="0"><td>${MONTHS[+m.slice(5) - 1].replace(/^./, c => c.toUpperCase())}</td>${row('', sumSplits(db.incomes.filter(i => i.date.startsWith(m))), m)}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${row('', t, null)}</tr></tfoot></table></div></div>`;
+  const doneMonths = months.filter(m => stored(m) > 0), totalStored = doneMonths.reduce((a, m) => a + stored(m), 0);
+  const netOf = m => sumSplits(db.incomes.filter(i => i.date.startsWith(m))).net;
+  const row = (label, x, m) => `<td class="n">${eur(x.ttc)}</td>${t.tva ? `<td class="n hide-sm">${eur(x.tva)}</td>` : ''}<td class="n hide-sm">${eur(x.urssaf)}</td><td class="n hide-sm">${eur(x.impot)}</td><td class="n"><b>${eur(x.net)}</b></td><td class="n hide-sm">${m === null ? eur(totalStored) : stored(m) ? eur(stored(m)) : '<span class="muted">À faire</span>'}</td><td class="n">${m === null ? eur(doneMonths.reduce((a, mm) => a + netOf(mm) - stored(mm), 0)) : stored(m) ? eur(x.net - stored(m)) : '<span class="muted">–</span>'}</td>`;
+  h += `<div class="card"><div class="card-head"><div><h2>Mois par mois</h2><p>Clique sur un mois pour l'ouvrir en haut de la page</p></div></div><div class="scroll"><table><thead><tr><th>Mois</th><th class="n">Encaissé TTC</th>${t.tva ? '<th class="n hide-sm">TVA</th>' : ''}<th class="n hide-sm">URSSAF</th><th class="n hide-sm">Impôt</th><th class="n">Il te reste</th><th class="n hide-sm">Rangé</th><th class="n">Vie courante</th></tr></thead><tbody>${months.map(m => `<tr class="pick ${m === k ? 'sel' : ''}" data-act="pickMonth" data-v="${m}" tabindex="0"><td>${MONTHS[+m.slice(5) - 1].replace(/^./, c => c.toUpperCase())}</td>${row('', sumSplits(db.incomes.filter(i => i.date.startsWith(m))), m)}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${row('', t, null)}</tr></tfoot></table></div></div>`;
+  // Historique de la répartition : ce que chaque enveloppe a reçu, mois par mois, et ce qui est resté pour vivre.
+  if (doneMonths.length) {
+    const envIds = [...new Set(db.movements.filter(x => doneMonths.includes(x.ritual)).map(x => x.envelopeId))], envs = envIds.map(id => db.envelopes.find(e => e.id === id) || { id, name: 'Supprimée', emoji: '•' });
+    const cell = (m, id) => db.movements.filter(x => x.ritual === m && x.envelopeId === id).reduce((a, x) => a + x.amount, 0);
+    h += `<div class="card" style="margin-top:14px"><div class="card-head"><div><h2>Ta répartition mois par mois</h2><p>Ce que tu as rangé dans chaque enveloppe, et ce qui t'est resté pour vivre</p></div></div><div class="scroll"><table><thead><tr><th>Mois</th>${envs.map(e => `<th class="n">${esc(e.emoji)} ${esc(e.name)}</th>`).join('')}<th class="n">🛒 Vie courante</th></tr></thead><tbody>${doneMonths.map(m => `<tr class="pick ${m === k ? 'sel' : ''}" data-act="pickMonth" data-v="${m}" tabindex="0"><td>${MONTHS[+m.slice(5) - 1].replace(/^./, c => c.toUpperCase())}</td>${envs.map(e => `<td class="n">${cell(m, e.id) ? eur(cell(m, e.id)) : '<span class="muted">–</span>'}</td>`).join('')}<td class="n"><b>${eur(netOf(m) - stored(m))}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${envs.map(e => `<td class="n">${eur(doneMonths.reduce((a, m) => a + cell(m, e.id), 0))}</td>`).join('')}<td class="n">${eur(doneMonths.reduce((a, m) => a + netOf(m) - stored(m), 0))}</td></tr></tfoot></table></div></div>`;
+  }
   return h;
 }
 
@@ -465,11 +508,13 @@ VIEWS.pea = () => {
     countdown = days <= 0 ? `<span class="good">✓ Plus de 5 ans depuis le ${frDate(s.peaOpenedAt)} : avantage fiscal acquis.</span>` : `<b class="num">${Math.floor(days / 365)} an${Math.floor(days / 365) > 1 ? 's' : ''} et ${Math.floor((days % 365) / 30.44)} mois</b> avant les 5 ans (le ${frDate(iso(five))}). Ouvert le ${frDate(s.peaOpenedAt)}.`;
   }
   h += `<div class="grid g3">${stat('Total versé', eur0(t.invested))}${stat('Valeur actuelle', eur0(t.value))}${stat('Plus-value', `${gain >= 0 ? '+' : '−'} ${eur0(Math.abs(gain))}`, `${gain >= 0 ? '+' : ''}${pct(gp)}`, gain >= 0 ? 'good' : 'bad')}</div>`;
+  const ph = db.peaHistory || [];
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Évolution de ton PEA</h2><p>Une valeur par mois, reportée depuis « Ce mois-ci »</p></div>${ph.length > 1 ? '<div class="legend"><span><i class="dot" style="background:var(--text-3)"></i>Versé</span><span><i class="dot" style="background:#6366f1"></i>Valeur</span></div>' : ''}</div>${ph.length > 1 ? lineChart([{ name: 'Versé', color: 'var(--text-3)', values: ph.map(x => x.invested) }, { name: 'Valeur', color: '#6366f1', values: ph.map(x => x.value) }], ph.map(x => MONTHS_S[+x.month.slice(5) - 1] + (x.month.endsWith('-01') ? ' ' + x.month.slice(2, 4) : '')), { area: true }) : empty('La courbe apparaîtra après deux mois de valeurs : reporte la valeur de ton PEA chaque mois dans « Ce mois-ci ».')}</div>`;
   h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Compte à rebours fiscal</h2></div></div>${countdown}</div>`;
   const lines = db.peaLines.map((l, i) => ({ ...l, color: COLORS[i % COLORS.length] }));
   h += `<div class="grid g2"><div class="card"><div class="card-head"><div><h2>Lignes</h2><p>Mets à jour la valeur de temps en temps</p></div></div>${lines.length ? lines.map(l => { const g = l.currentValue - l.invested; return `<div class="list-row"><div class="env-head"><span class="dot" style="background:${l.color}"></span><div><b>${esc(l.name)}</b><div class="muted">Versé ${eur0(l.invested)} · maj ${frDate(l.updatedAt)}</div></div></div><div class="row"><div style="text-align:right"><b class="num">${eur0(l.currentValue)}</b><div class="muted ${g >= 0 ? 'good' : 'bad'}">${g >= 0 ? '+' : '−'} ${eur0(Math.abs(g))}</div></div><button class="ghost" data-act="lineEdit" data-id="${l.id}">Modifier</button></div></div>`; }).join('') : empty('Ajoute tes lignes : ETF Monde, Émergents…')}</div>
     <div class="card"><div class="card-head"><div><h2>Répartition</h2><p>Selon la valeur actuelle</p></div></div>${lines.length ? `<div class="row" style="gap:20px;align-items:center">${donut(lines.map(l => ({ value: l.currentValue, color: l.color })))}<div class="legend" style="flex-direction:column;gap:6px">${lines.map(l => `<span><i class="dot" style="background:${l.color}"></i>${esc(l.name)} · ${pct(l.currentValue / (t.value || 1) * 100)}</span>`).join('')}</div></div>` : empty('Rien à afficher.')}</div></div>`;
-  if (lines.length) h += `<p class="muted">La valeur du PEA sur le tableau de bord vient de ces lignes${peaEnvelope() ? ` (enveloppe « ${esc(peaEnvelope().name)} »)` : ''}. Les versements faits depuis « Ce mois-ci » s'ajoutent à l'enveloppe : pense à reporter le montant investi dans la bonne ligne.</p>`;
+  if (lines.length) h += `<p class="muted">La valeur du PEA sur le tableau de bord vient de ces lignes${peaEnvelope() ? ` (enveloppe « ${esc(peaEnvelope().name)} »)` : ''}. Avec une seule ligne, tes versements du mois s'ajoutent tout seuls à son total versé ; avec plusieurs, mets à jour le versé de chaque ligne ici.</p>`;
   return h;
 };
 
@@ -574,6 +619,7 @@ function lineDialog(l) {
     if (invested === undefined || value === undefined) return fail('Montant illisible.');
     const data = { name: v.name.trim(), invested, currentValue: value, updatedAt: today() };
     if (l) Object.assign(l, data); else db.peaLines.push({ id: uid(), ...data });
+    recordPea(nowMonth());
     return true;
   }, l ? `<button type="button" class="danger" data-act="lineDel" data-id="${l.id}" style="margin-right:auto">Supprimer</button>` : '');
 }
@@ -628,6 +674,9 @@ function demoData() {
   d.movements.push({ id: uid(), envelopeId: envs[0].id, date: `${y}-01-01`, type: 'versement', amount: 300000, note: 'Solde de départ' }, { id: uid(), envelopeId: envs[0].id, date: `${y}-01-02`, type: 'interets', amount: 7200, note: 'Intérêts' });
   for (let m = 1; m < now; m++) for (const e of envs) if (!(m === 8 && e.account === 'ldds')) d.movements.push({ id: uid(), envelopeId: e.id, date: `${y}-${pad(m)}-28`, type: 'versement', amount: e.monthlyPlan, note: `Versement de ${MONTHS[m - 1]} ${y}`, ritual: `${y}-${pad(m)}` });
   d.peaLines.push({ id: uid(), name: 'ETF Monde', invested: 600000, currentValue: 662000, updatedAt: today() }, { id: uid(), name: 'ETF Émergents', invested: 170000, currentValue: 176500, updatedAt: today() });
+  // Valeur reportée chaque mois : versé qui monte de 700 €, marché un peu irrégulier.
+  for (let m = 1; m <= now; m++) { const inv = 770000 - 70000 * (now - m); d.peaHistory.push({ month: `${y}-${pad(m)}`, invested: inv, value: Math.round(inv * (1 + 0.009 * m + (m % 3 === 0 ? -0.02 : 0.01))) }); }
+  d.peaHistory.at(-1).value = 838500;
   return d;
 }
 
@@ -668,7 +717,7 @@ const actions = {
   ritualUndo: async () => { const k = ui.mois || nowMonth(); if (await ask(`Annuler les versements de ${monthLabel(k)} ? Tes encaissements restent en place.`)) { db.movements = db.movements.filter(m => m.ritual !== k); commit('Validation annulée.'); } },
   lineNew: () => lineDialog(null),
   lineEdit: t => lineDialog(byId(db.peaLines, t.dataset.id)),
-  lineDel: async t => { if (await ask('Supprimer cette ligne ?', 'Supprimer')) { db.peaLines = db.peaLines.filter(l => l.id !== t.dataset.id); closeDialog(); commit('Ligne supprimée.'); } },
+  lineDel: async t => { if (await ask('Supprimer cette ligne ?', 'Supprimer')) { db.peaLines = db.peaLines.filter(l => l.id !== t.dataset.id); recordPea(nowMonth()); closeDialog(); commit('Ligne supprimée.'); } },
   exportJSON: async () => { if (await download(`ma-poche-${today()}.json`, JSON.stringify(db, null, 2), 'application/json')) toast('Sauvegarde téléchargée.'); },
   exportCSV,
   importLegacy: async () => { try { const d = importData(store.get(KEYS.legacy)); if (await ask(`Importer l'${d.label} ? Les données actuelles seront remplacées.`)) { db = d.data; commit('Ancien outil importé.'); } } catch (e) { toast('Impossible de lire les données de l\'ancien outil.'); } },
@@ -701,8 +750,15 @@ document.addEventListener('submit', ev => {
     const k = ui.mois || nowMonth(), envs = activeEnvs(), amounts = envs.map(e => [e, money(v['env_' + e.id]) ?? 0]);
     if (amounts.some(([, a]) => a === undefined)) return toast('Un montant est illisible.');
     if (!amounts.some(([, a]) => a > 0)) return toast('Indique au moins un montant à ranger dans une enveloppe.');
+    const pea = peaEnvelope(), toPea = amounts.find(([e]) => e === pea)?.[1] || 0;
+    if (k === nowMonth() && toPea && db.peaLines.length === 1) db.peaLines[0].invested += toPea;
+    if (k === nowMonth() && !savePeaValues(v, k)) return toast('La valeur du PEA est illisible.');
     for (const [e, a] of amounts) if (a > 0) db.movements.push({ id: uid(), envelopeId: e.id, date: today(), type: 'versement', amount: a, note: `Versement de ${monthLabel(k)}`, ritual: k });
     return commit('Mois validé.');
+  }
+  if (f.id === 'peaValue') {
+    if (!savePeaValues(v, nowMonth())) return toast('La valeur du PEA est illisible.');
+    return commit('Valeur du PEA enregistrée.');
   }
   if (f.id === 'proj') {
     const m = money(v.monthly) ?? 0, y = parseInt(v.years, 10), r = parseNum(v.rate), st = money(v.start) ?? 0;
