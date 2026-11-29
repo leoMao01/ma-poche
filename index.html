@@ -376,7 +376,7 @@ VIEWS.dashboard = () => {
   const pea = peaEnvelope(), adj = pea && db.peaLines.length ? peaTotals().value - balanceOf(movesOf(pea.id)) : 0;
   const hist = savingsHistory(db.movements, now, adj), prev = hist.length > 1 ? hist.at(-2).total : null;
   const y = now.slice(0, 4), mt = sumSplits(db.incomes.filter(i => i.date.startsWith(now))), yt = sumSplits(db.incomes.filter(i => i.date.startsWith(y)));
-  let h = head('Tableau de bord', monthLabel(now).replace(/^./, c => c.toUpperCase()));
+  let h = head('Tableau de bord', monthLabel(now).replace(/^./, c => c.toUpperCase()), `<button class="primary" data-act="incomeQuick">+ Encaissement</button>`);
   if (!db.envelopes.length && !db.incomes.length) h += `<div class="banner">Bienvenue ! Crée tes enveloppes, ajoute un encaissement, ou essaie avec des données d'exemple. <button class="ghost" data-act="demoOn">Voir la démo</button>${store.get(KEYS.legacy) && !demo ? ` <button class="ghost" data-act="importLegacy">Importer l'ancien outil</button>` : ''}</div>`;
   h += `<div class="grid g3">${stat('Épargne totale', eur0(total), prev === null ? 'Somme de tes enveloppes' : `<span class="${total - prev >= 0 ? 'good' : 'bad'}">${total - prev >= 0 ? '+' : '−'} ${eur0(Math.abs(total - prev))}</span> depuis le mois dernier`)}
     ${stat(`Il te reste en ${MONTHS[+now.slice(5) - 1]}`, eur0(mt.net), mt.ttc ? `sur ${eur0(mt.ttc)} encaissés` : '<a href="#mois">Ajouter un encaissement</a>')}
@@ -548,7 +548,8 @@ function moveDialog(env, m) {
     return true;
   }, m ? `<button type="button" class="danger" data-act="moveDel" data-id="${m.id}" style="margin-right:auto">Supprimer</button>` : '');
 }
-function incomeDialog(i, defaultDate) {
+// goToMonth : après l'ajout, ouvre « Ce mois-ci » sur le mois de l'encaissement pour le répartir tout de suite.
+function incomeDialog(i, defaultDate, goToMonth = false) {
   const rate = i ? i.tvaRate : db.settings.tvaRate;
   openDialog(i ? 'Modifier l\'encaissement' : 'Nouvel encaissement', `<div class="form">
     <label class="f">Date d'encaissement<input name="date" type="date" value="${i?.date ?? defaultDate ?? today()}" required></label>
@@ -559,7 +560,7 @@ function incomeDialog(i, defaultDate) {
     if (amountTTC == null) return fail('Indique le montant reçu TTC, positif.');
     if (!v.date) return fail('Indique une date.');
     if (i) { delete i.amountHT; Object.assign(i, { date: v.date, amountTTC, client: v.client.trim() }); }
-    else { const s = db.settings; db.incomes.push({ id: uid(), date: v.date, amountTTC, client: v.client.trim(), tvaRate: s.tvaRate, urssafRate: s.urssafRate, taxRate: s.taxRate }); ui.year = +v.date.slice(0, 4); }
+    else { const s = db.settings; db.incomes.push({ id: uid(), date: v.date, amountTTC, client: v.client.trim(), tvaRate: s.tvaRate, urssafRate: s.urssafRate, taxRate: s.taxRate }); ui.year = +v.date.slice(0, 4); if (goToMonth) { const m = v.date.slice(0, 7); ui.mois = m >= nowMonth() ? null : m; ui.goto = 'mois'; } }
     return true;
   }, i ? `<button type="button" class="danger" data-act="incomeDel" data-id="${i.id}" style="margin-right:auto">Supprimer</button>` : '');
 }
@@ -656,6 +657,7 @@ const actions = {
   moveDel: async t => { if (await ask('Supprimer ce mouvement ?', 'Supprimer')) { db.movements = db.movements.filter(m => m.id !== t.dataset.id); closeDialog(); commit('Mouvement supprimé.'); } },
   toggleHist: t => { ui.open = ui.open === t.dataset.id ? null : t.dataset.id; render(); },
   incomeNew: () => incomeDialog(null),
+  incomeQuick: () => incomeDialog(null, today(), true),
   incomeNewMonth: () => { const k = ui.mois || nowMonth(); incomeDialog(null, k === nowMonth() ? today() : `${k}-01`); },
   pickMonth: t => { ui.mois = t.dataset.v >= nowMonth() ? null : t.dataset.v; render(); scrollTo(0, 0); },
   moisPrev: () => { ui.mois = addMonths(ui.mois || nowMonth(), -1); render(); },
@@ -679,7 +681,14 @@ document.addEventListener('click', ev => { const t = ev.target.closest('[data-ac
 document.addEventListener('submit', ev => {
   ev.preventDefault();
   const f = ev.target, v = Object.fromEntries(new FormData(f));
-  if (f.id === 'dlgForm') { if (dlgSubmit && dlgSubmit(v) === true) { closeDialog(); commit('Enregistré.'); } return; }
+  if (f.id === 'dlgForm') {
+    if (dlgSubmit && dlgSubmit(v) === true) {
+      closeDialog();
+      if (ui.goto) { const g = ui.goto; ui.goto = null; save(); if (location.hash.slice(1) === g) render(); else location.hash = g; scrollTo(0, 0); toast('Encaissement ajouté. Range-le maintenant dans tes enveloppes.'); }
+      else commit('Enregistré.');
+    }
+    return;
+  }
   if (f.id === 'settings') {
     const pctOk = x => { const n = parseNum(x); return n !== null && n >= 0 && n < 100 ? n : null; };
     const r = { urssafRate: pctOk(v.urssafRate), taxRate: pctOk(v.taxRate), tvaRate: pctOk(v.tvaRate), tvaThreshold: money(v.tvaThreshold), microCap: money(v.microCap) };
