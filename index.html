@@ -11,127 +11,194 @@
 <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
 <title>Ma poche</title>
 <style>
+/* Style « Woday » : cadre noir, panneau clair aux grands arrondis, rouge corail pour l'essentiel, puces pastel. */
 :root {
   color-scheme: light;
-  --bg: #f6f6f4; --card: #fff; --muted: #f1f1ef; --line: #e7e7e4; --border: #dcdcd8;
-  --text: #1c1c1a; --text-2: #6b6b66; --text-3: #9a9a94;
-  --accent: #1c1c1a; --accent-ink: #fff; --focus: #4f7cff;
-  --good: #0f9d6b; --warn: #c27a00; --bad: #d14343; --good-bg: #e6f6ef; --warn-bg: #fdf3e1; --bad-bg: #fdecec;
-  --shadow: 0 1px 2px rgba(20,20,15,.05);
+  --chrome: #0e0e10; --chrome-2: #1c1c1f; --chrome-text: #ececee; --chrome-muted: #9a9aa0;
+  --bg: #f4f3ef; --card: #ffffff; --muted: #efede8; --line: #e7e5df; --border: #d9d6cf;
+  --text: #1d1d1f; --text-2: #5c5c63; --text-3: #808087;
+  --accent: #c93b27; --accent-ink: #fff; --accent-soft: #fcebe7; --accent-text: #b4321f; --focus: #b4321f;
+  --good: #11673f; --warn: #875200; --bad: #b4321f; --good-bg: #e7f4ec; --warn-bg: #fcf1dd; --bad-bg: #fcebe7;
+  --blue: #2350b5; --blue-bg: #e9effc;
+  --shadow: 0 1px 2px rgba(20,20,15,.04), 0 1px 1px rgba(20,20,15,.02);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   color-scheme: dark;
-  --bg: #111110; --card: #1a1a19; --muted: #232321; --line: #2b2b29; --border: #3a3a37;
-  --text: #ededea; --text-2: #a3a39d; --text-3: #75756f;
-  --accent: #ededea; --accent-ink: #111110; --focus: #7c9dff;
-  --good: #3ccf95; --warn: #f0b547; --bad: #f07474; --good-bg: #16302a; --warn-bg: #33280f; --bad-bg: #3a1a1a;
+  --bg: #19191b; --card: #232326; --muted: #2c2c30; --line: #303034; --border: #3d3d42;
+  --text: #f1f1f3; --text-2: #a8a8af; --text-3: #85858c;
+  --accent: #d4412d; --accent-ink: #fff; --accent-soft: #3a1f1b; --accent-text: #ff8a78; --focus: #ff8a78;
   --shadow: none;
+  --good: #3fcf8e; --warn: #f2b443; --bad: #ff6b5c; --good-bg: #16302a; --warn-bg: #33280f; --bad-bg: #3a1f1b;
+  --blue: #7ea2ff; --blue-bg: #1e2740;
 } }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #111110; --card: #1a1a19; --muted: #232321; --line: #2b2b29; --border: #3a3a37;
-  --text: #ededea; --text-2: #a3a39d; --text-3: #75756f;
-  --accent: #ededea; --accent-ink: #111110; --focus: #7c9dff;
-  --good: #3ccf95; --warn: #f0b547; --bad: #f07474; --good-bg: #16302a; --warn-bg: #33280f; --bad-bg: #3a1a1a;
+  --bg: #19191b; --card: #232326; --muted: #2c2c30; --line: #303034; --border: #3d3d42;
+  --text: #f1f1f3; --text-2: #a8a8af; --text-3: #85858c;
+  --accent: #d4412d; --accent-ink: #fff; --accent-soft: #3a1f1b; --accent-text: #ff8a78; --focus: #ff8a78;
   --shadow: none;
+  --good: #3fcf8e; --warn: #f2b443; --bad: #ff6b5c; --good-bg: #16302a; --warn-bg: #33280f; --bad-bg: #3a1f1b;
+  --blue: #7ea2ff; --blue-bg: #1e2740;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
-aside { position: sticky; top: 0; height: 100vh; background: var(--card); border-right: 1px solid var(--line); padding: 20px 12px; display: flex; flex-direction: column; gap: 20px; }
-.brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-weight: 650; }
-.brand i { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-style: normal; }
-nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--text-2); text-decoration: none; font-weight: 500; font-size: 14px; }
-nav a:hover { background: var(--muted); color: var(--text); }
-nav a[aria-current="page"] { background: var(--muted); color: var(--text); font-weight: 600; }
-nav .ico { width: 20px; text-align: center; }
-main { max-width: 1040px; width: 100%; margin: 0 auto; padding: 40px 36px 80px; }
-.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
-h1 { font-size: 30px; font-weight: 650; letter-spacing: -.02em; margin: 0; }
-.sub { color: var(--text-2); margin: 4px 0 0; }
-h2 { font-size: 15px; font-weight: 600; margin: 0; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); min-width: 0; }
-.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.card-head p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
-.grid { display: grid; gap: 14px; margin-bottom: 14px; }
+body { margin: 0; background: var(--chrome); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+/* Cadre : barre latérale sur fond noir, page dans un panneau arrondi */
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+aside { position: sticky; top: 0; height: 100vh; background: var(--chrome); padding: 22px 14px 18px; display: flex; flex-direction: column; gap: 22px; color: var(--chrome-text); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
+.brand i { width: 30px; height: 30px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 700; }
+nav a { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; color: var(--chrome-text); opacity: .86; text-decoration: none; font-weight: 500; font-size: 15px; }
+nav a:hover { background: var(--chrome-2); opacity: 1; }
+nav a[aria-current="page"] { background: var(--chrome-2); opacity: 1; font-weight: 650; }
+nav .ico { width: 22px; text-align: center; }
+aside [data-sync] { color: var(--chrome-muted) !important; font-size: 12.5px; }
+.app > div { padding: 12px 12px 12px 0; min-width: 0; }
+main { background: var(--bg); border-radius: 22px; min-height: calc(100vh - 24px); padding: 52px 56px 88px; max-width: none; width: 100%; margin: 0; }
+.page { max-width: 1000px; margin: 0 auto; }
+.section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 52px 0 18px; padding-bottom: 12px; border-bottom: 2px solid var(--text); }
+.section-head.big-gap { margin-top: 72px; }
+.section-head h2 { font-size: 22px; letter-spacing: -.02em; }
+/* Typographie */
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 36px; }
+h1 { font-size: 38px; font-weight: 750; letter-spacing: -.03em; line-height: 1.1; margin: 0; }
+.sub { color: var(--text-2); margin: 6px 0 0; font-size: 15px; }
+h2 { font-size: 16px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
+/* Blocs : gris doux, sans bordure, grands arrondis */
+.card { background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 26px 28px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.card-head p { margin: 4px 0 0; color: var(--text-2); font-size: 14px; }
+.grid { display: grid; gap: 16px; margin-bottom: 16px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .gauto { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
-.stat .label { color: var(--text-2); font-size: 13px; }
-.stat .value { font-size: 28px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat .label { color: var(--text-2); font-size: 13.5px; font-weight: 500; }
+.stat .value { font-size: 30px; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
 .stat .hint { color: var(--text-2); font-size: 13px; margin-top: 2px; }
 .num { font-variant-numeric: tabular-nums; }
-.muted { color: var(--text-2); font-size: 13px; }
+.muted { color: var(--text-2); font-size: 13.5px; }
 .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
-.badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 99px; padding: 2px 9px; font-size: 12px; font-weight: 600; background: var(--muted); color: var(--text-2); white-space: nowrap; }
-.badge.good { background: var(--good-bg); color: var(--good); } .badge.warn { background: var(--warn-bg); color: var(--warn); } .badge.bad { background: var(--bad-bg); color: var(--bad); }
-.bar { height: 8px; border-radius: 4px; background: var(--muted); overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 4px; }
-button, .btn { font: inherit; font-size: 14px; font-weight: 550; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 9px; padding: 7px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-button:hover, .btn:hover { background: var(--muted); }
-button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-button.primary:hover { opacity: .9; }
-button.ghost { border-color: transparent; background: none; color: var(--text-2); padding: 5px 8px; }
-button.ghost:hover { background: var(--muted); color: var(--text); }
-button.danger { color: var(--bad); }
-button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Puces pastel */
+.badge, .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; padding: 4px 10px; font-size: 13px; font-weight: 600; background: var(--muted); color: var(--text-2); white-space: nowrap; }
+.badge.good, .chip.good { background: var(--good-bg); color: var(--good); } .badge.warn, .chip.warn { background: var(--warn-bg); color: var(--warn); } .badge.bad, .chip.bad, .chip.accent { background: var(--accent-soft); color: var(--accent-text); } .chip.blue { background: var(--blue-bg); color: var(--blue); }
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 20px 26px; margin-bottom: 24px; font-size: 17px; font-weight: 550; line-height: 2; }
+.summary .chip { font-size: 15px; padding: 5px 12px; }
+a.chip { text-decoration: none; }
+a.chip:hover { filter: brightness(.96); }
+.bar { height: 8px; border-radius: 99px; background: var(--muted); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 99px; }
+/* Boutons en pilule */
+button, .btn { font: inherit; font-size: 14px; font-weight: 600; border: 0; background: var(--muted); color: var(--text); border-radius: 999px; padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+button:hover, .btn:hover { filter: brightness(.96); }
+button:disabled { opacity: .4; cursor: default; filter: none; }
+button.primary { background: var(--accent); color: var(--accent-ink); }
+button.ghost { background: transparent; color: var(--text-2); padding: 6px 10px; }
+button.ghost:hover { background: var(--muted); color: var(--text); filter: none; }
+button.danger { color: var(--accent-text); background: var(--accent-soft); }
+.icon-btn { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 17px; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible, tr:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .spread { justify-content: space-between; }
-label.f { display: grid; gap: 5px; font-size: 13px; font-weight: 500; color: var(--text-2); }
-input, select { font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; width: 100%; min-width: 0; }
+/* Formulaires */
+label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+input, select { font: inherit; font-size: 14.5px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; width: 100%; min-width: 0; }
+.card input, .card select { background: var(--bg); border-color: var(--border); }
+dialog input, dialog select { background: var(--card); border-color: transparent; }
+input:focus, select:focus { border-color: var(--accent); outline: none; }
 input[type=checkbox] { width: auto; accent-color: var(--accent); }
-.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .form .full { grid-column: 1 / -1; }
 .form.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.hint { font-size: 12px; color: var(--text-3); font-weight: 400; }
+.hint { font-size: 12.5px; color: var(--text-2); font-weight: 400; }
+/* Tableaux */
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { color: var(--text-2); font-weight: 500; font-size: 12.5px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--text-2); font-weight: 600; font-size: 12.5px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot td { font-weight: 700; border-bottom: 0; }
 tr.pick { cursor: pointer; }
 tr.pick:hover { background: var(--muted); }
-tr.sel { background: var(--muted); font-weight: 600; }
-td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-tfoot td { font-weight: 600; border-bottom: 0; }
+tr.sel { background: var(--accent-soft); font-weight: 650; box-shadow: inset 3px 0 0 var(--accent); }
 .scroll { overflow-x: auto; }
-.list-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-.list-row:first-child { border-top: 0; }
-.env-head { display: flex; align-items: center; gap: 10px; }
-.emoji { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; flex: none; }
-.big { font-size: 26px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 12px 0 8px; }
-.banner { border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; background: var(--muted); }
+/* Listes */
+.list-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 0; border-top: 1px solid var(--line); }
+.list-row:first-child, .card-head + .list-row { border-top: 0; }
+.env-head { display: flex; align-items: center; gap: 12px; }
+.emoji { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; flex: none; }
+.big { font-size: 28px; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin: 12px 0 10px; }
+.banner { border-radius: 16px; padding: 16px 20px; margin-bottom: 20px; font-size: 14.5px; background: var(--card); border: 1px solid var(--line); }
 .banner.good { background: var(--good-bg); color: var(--good); } .banner.bad { background: var(--bad-bg); color: var(--bad); } .banner.warn { background: var(--warn-bg); color: var(--warn); }
+/* Finitions 2026 */
+.card, button, .btn, nav a, tr.pick, .chip { transition: background-color .15s ease, color .15s ease, transform .15s ease, box-shadow .15s ease; }
+@media (prefers-reduced-motion: reduce) { .card, button, .btn, nav a, tr.pick, .chip { transition: none; } }
+button svg, .btn svg { flex: none; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border-radius: 999px; padding: 4px; }
+.stepper b { min-width: 140px; text-align: center; font-size: 15px; }
+.stepper .icon-btn { background: var(--bg); width: 34px; height: 34px; }
+.step-title { display: flex; align-items: center; gap: 10px; }
+.step { width: 26px; height: 26px; border-radius: 9px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
+.step.done { background: var(--good); }
+.total-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 0 0; padding: 16px 20px; border-radius: 14px; background: var(--good-bg); color: var(--good); font-size: 16px; }
+.total-row .num { font-size: 24px; font-weight: 750; letter-spacing: -.02em; }
+a.card { color: inherit; text-decoration: none; display: block; }
+.stat.hero { background: var(--chrome); color: #fff; position: relative; overflow: hidden; }
+.stat.hero .label, .stat.hero .hint { color: rgba(255,255,255,.78); }
+.stat.hero { border-color: transparent; }
+.stat.hero > * { position: relative; z-index: 1; }
+.stat.hero:hover { transform: translateY(-2px); }
+:root[data-theme="dark"] .stat.hero { background: #2b2b2f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stat.hero { background: #2b2b2f; } }
+.bar { height: 10px; }
+nav .ico { display: grid; place-items: center; width: 22px; opacity: .9; }
+nav a[aria-current="page"] .ico { color: #ff8a78; opacity: 1; }
+.card-head h2 { line-height: 1.3; }
+.list-row b.num { font-size: 15px; }
+.list-row > b, .list-row > b.num, .list-row .num, td.n { white-space: nowrap; }
+.list-row > span, .list-row > div:first-child { min-width: 0; }
+/* Graphiques */
 .chart { width: 100%; display: block; }
-.chart text { fill: var(--text-3); font-size: 11px; }
+.chart text { fill: var(--text-2); font-size: 11px; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--text-2); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
 .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 .swatches label { cursor: pointer; }
 .swatches input { position: absolute; opacity: 0; pointer-events: none; }
-.swatches i { display: block; width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--border); }
+.swatches i { display: block; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--border); }
 .swatches input:checked + i { box-shadow: 0 0 0 2px var(--text); }
 .swatches input:focus-visible + i { outline: 2px solid var(--focus); outline-offset: 2px; }
-dialog { border: 0; border-radius: 16px; padding: 22px; width: min(520px, calc(100vw - 24px)); background: var(--card); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
-dialog::backdrop { background: rgba(10,10,10,.45); }
-dialog h2 { font-size: 18px; margin-bottom: 16px; }
-.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+/* Fenêtres */
+dialog { border: 0; border-radius: 24px; padding: 26px; width: min(520px, calc(100vw - 24px)); background: var(--bg); color: var(--text); box-shadow: 0 24px 70px rgba(0,0,0,.35); }
+dialog::backdrop { background: rgba(10,10,12,.5); }
+dialog h2 { font-size: 20px; margin-bottom: 18px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 details > summary { cursor: pointer; color: var(--text-2); font-size: 14px; }
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 50; }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--chrome); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); z-index: 50; }
 .mobile-nav { display: none; }
 .mobile-only { display: none; }
 @media (max-width: 860px) {
   .app { display: block; }
   aside { display: none; }
-  .mobile-nav { display: flex; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; gap: 2px; overflow-x: auto; scrollbar-width: none; background: var(--card); border-bottom: 1px solid var(--line); padding: 8px; }
-  .mobile-nav a { flex: none; white-space: nowrap; }
-  main { padding: 22px 16px 64px; }
-  h1 { font-size: 24px; }
+  .app > div { padding: 0; }
+  .mobile-nav { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(14,14,16,.94); backdrop-filter: blur(14px); padding: 8px max(8px, env(safe-area-inset-left, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-right, 0px)); }
+  .mobile-nav a { flex-direction: column; gap: 3px; padding: 6px 2px; font-size: 10.5px; font-weight: 600; text-align: center; border-radius: 12px; min-width: 0; }
+  .mobile-nav a span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .mobile-nav a[aria-current="page"] { background: transparent; color: #fff; }
+  .mobile-nav a[aria-current="page"] .ico { color: var(--accent); }
+  .stepper b { min-width: 0; padding: 0 6px; }
+  .mobile-only { display: block; color: var(--chrome-muted) !important; background: var(--chrome); margin: 0 !important; padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px; }
+  main { border-radius: 22px 22px 0 0; padding: 28px max(16px, env(safe-area-inset-left, 0px)) 116px max(16px, env(safe-area-inset-right, 0px)); min-height: 100vh; }
+  .card { padding: 20px 18px; }
+  .summary { padding: 16px 18px; }
+  .section-head { margin-top: 40px; }
+  .head { margin-bottom: 26px; }
+  .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  h1 { font-size: 30px; }
   .g2, .g3 { grid-template-columns: 1fr; }
   .form, .form.g4 { grid-template-columns: 1fr; }
-  .chart text { font-size: 20px; }
-  .stat .value { font-size: 24px; }
+  .stat .value { font-size: 26px; }
   .hide-sm { display: none; }
-  .mobile-only { display: block; }
+  .chart text { font-size: 20px; }
+  .summary { font-size: 15.5px; }
 }
 </style>
 </head>
@@ -324,7 +391,17 @@ const activeEnvs = () => db.envelopes.filter(e => !e.archived).sort((a, b) => a.
 const totalSavings = () => db.envelopes.reduce((a, e) => a + envValue(e), 0);
 
 // ---------- Rendu ----------
-const PAGES = [['dashboard', '🏠', 'Tableau de bord'], ['enveloppes', '🗂️', 'Enveloppes'], ['mois', '🗓️', 'Ce mois-ci'], ['pea', '📈', 'PEA'], ['projections', '🔭', 'Projections'], ['reglages', '⚙️', 'Réglages']];
+const svg = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  dashboard: svg('<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>'),
+  enveloppes: svg('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 9h16"/><circle cx="16" cy="13.5" r="1.3"/>'),
+  mois: svg('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8.5 14.5h3"/>'),
+  pea: svg('<path d="M4 18l5-6 4 3 7-8"/><path d="M15 7h5v5"/>'),
+  projections: svg('<path d="M4 20h16"/><path d="M6 16l4-5 3 2 5-6"/><path d="M6 20v-2M10 20v-5M14 20v-4M18 20v-8" opacity=".45"/>'),
+  reglages: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.8H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.8-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  left: svg('<path d="M15 6l-6 6 6 6"/>'), right: svg('<path d="M9 6l6 6-6 6"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'),
+};
+const PAGES = [['dashboard', 'dashboard', 'Tableau de bord', 'Accueil'], ['mois', 'mois', 'Ce mois-ci', 'Mois'], ['enveloppes', 'enveloppes', 'Enveloppes', 'Épargne'], ['pea', 'pea', 'PEA', 'PEA'], ['projections', 'projections', 'Projections', 'Projeter'], ['reglages', 'reglages', 'Réglages', 'Réglages']];
 const ui = { year: new Date().getFullYear(), open: null, mois: null };
 const page = () => { const p = location.hash.slice(1) === 'revenus' ? 'mois' : location.hash.slice(1); return PAGES.some(x => x[0] === p) ? p : 'dashboard'; };
 // « Comme le système » laisse décider le navigateur (ou claude.ai) ; un choix explicite pose data-theme.
@@ -335,10 +412,10 @@ function applyTheme() {
 }
 function render() {
   applyTheme();
-  const p = page(), links = PAGES.map(([k, ico, l]) => `<a href="#${k}" ${p === k ? 'aria-current="page"' : ''}><span class="ico" aria-hidden="true">${ico}</span>${l}</a>`).join('');
-  $('#nav').innerHTML = links; $('#mnav').innerHTML = links;
+  const p = page(), link = short => ([k, ico, l, s]) => `<a href="#${k}" ${p === k ? 'aria-current="page"' : ''}><span class="ico">${ICON[ico]}</span><span>${short ? s : l}</span></a>`;
+  $('#nav').innerHTML = PAGES.map(link(false)).join(''); $('#mnav').innerHTML = PAGES.map(link(true)).join('');
   $('#demoBadge').innerHTML = demo ? '<span class="badge warn">Démo</span>' : '';
-  $('#main').innerHTML = (demo ? `<div class="banner warn">Mode démo : données d'exemple. Tes vraies données ne sont pas touchées. <button class="ghost" data-act="demoOff">Quitter la démo</button></div>` : '') + VIEWS[p]();
+  $('#main').innerHTML = `<div class="page">${demo ? `<div class="banner warn">Mode démo : données d'exemple. Tes vraies données ne sont pas touchées. <button class="ghost" data-act="demoOff">Quitter la démo</button></div>` : ''}${VIEWS[p]()}</div>`;
   document.title = `${PAGES.find(x => x[0] === p)[2]} · Ma poche`;
 }
 const head = (title, sub, action = '') => `<div class="head"><div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${action}</div>`;
@@ -381,13 +458,17 @@ VIEWS.dashboard = () => {
   const pea = peaEnvelope(), adj = pea && db.peaLines.length ? peaTotals().value - balanceOf(movesOf(pea.id)) : 0;
   const hist = savingsHistory(db.movements, now, adj), prev = hist.length > 1 ? hist.at(-2).total : null;
   const y = now.slice(0, 4), mt = sumSplits(db.incomes.filter(i => i.date.startsWith(now))), yt = sumSplits(db.incomes.filter(i => i.date.startsWith(y)));
-  let h = head('Tableau de bord', monthLabel(now).replace(/^./, c => c.toUpperCase()), `<button class="primary" data-act="incomeQuick">+ Encaissement</button>`);
+  let h = head('Tableau de bord', monthLabel(now).replace(/^./, c => c.toUpperCase()), `<button class="primary" data-act="incomeQuick">${ICON.plus}Encaissement</button>`);
+  if (db.envelopes.length || db.incomes.length) {
+    const validated = db.movements.some(m => m.ritual === now), late = envs.filter(e => goalView(e, envValue(e), now).status === 'retard').length;
+    h += `<div class="summary">${new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir'}, en ${MONTHS[+now.slice(5) - 1]} tu as <span class="chip accent">💶 ${eur0(mt.net)} pour toi</span>${mt.ttc ? (validated ? '<span class="chip good">✓ mois rangé</span>' : '<a href="#mois" class="chip">🗂️ à ranger</a>') : '<a href="#mois" class="chip">➕ rien encaissé</a>'}${late ? `<span class="chip warn">⚠ ${late} objectif${late > 1 ? 's' : ''} en retard</span>` : ''} et <span class="chip blue">🏦 ${eur0(yt.urssaf + yt.tva + yt.impot)} à mettre de côté</span></div>`;
+  }
   if (!db.envelopes.length && !db.incomes.length) h += `<div class="banner">Bienvenue ! Crée tes enveloppes, ajoute un encaissement, ou essaie avec des données d'exemple. <button class="ghost" data-act="demoOn">Voir la démo</button>${store.get(KEYS.legacy) && !demo ? ` <button class="ghost" data-act="importLegacy">Importer l'ancien outil</button>` : ''}</div>`;
-  h += `<div class="grid g3">${stat('Épargne totale', eur0(total), prev === null ? 'Somme de tes enveloppes' : `<span class="${total - prev >= 0 ? 'good' : 'bad'}">${total - prev >= 0 ? '+' : '−'} ${eur0(Math.abs(total - prev))}</span> depuis le mois dernier`)}
-    ${stat(`Il te reste en ${MONTHS[+now.slice(5) - 1]}`, eur0(mt.net), mt.ttc ? `sur ${eur0(mt.ttc)} encaissés` : '<a href="#mois">Ajouter un encaissement</a>')}
+  h += `<div class="grid g3"><a class="card stat hero" href="#mois"><div class="label">Il te reste en ${MONTHS[+now.slice(5) - 1]}</div><div class="value">${eur0(mt.net)}</div><div class="hint">${mt.ttc ? `sur ${eur0(mt.ttc)} encaissés · <u>répartir</u>` : 'Ajoute ton premier encaissement du mois'}</div></a>
+    ${stat('Épargne totale', eur0(total), prev === null ? 'Somme de tes enveloppes' : `<span class="${total - prev >= 0 ? 'good' : 'bad'}">${total - prev >= 0 ? '+' : '−'} ${eur0(Math.abs(total - prev))}</span> depuis le mois dernier`)}
     ${stat(`À mettre de côté en ${y}`, eur0(yt.urssaf + yt.tva + yt.impot), 'URSSAF, TVA et impôt')}</div>`;
   h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Évolution de l'épargne</h2><p>Fin de chaque mois${adj ? ', valeur actuelle du PEA pour le dernier point' : ''}</p></div></div>${hist.length > 1 ? lineChart([{ name: 'Épargne', color: '#6366f1', values: hist.map(p => p.total) }], hist.map(p => MONTHS_S[+p.month.slice(5) - 1] + (p.month.endsWith('-01') ? ' ' + p.month.slice(2, 4) : '')), { area: true }) : empty('La courbe apparaîtra après deux mois de mouvements.')}</div>`;
-  h += `<div class="head" style="margin:28px 0 14px"><h2 style="font-size:18px">Objectifs</h2><a class="btn" href="#enveloppes">Gérer</a></div>`;
+  h += `<div class="section-head"><h2>Objectifs</h2><a class="btn" href="#enveloppes">Gérer</a></div>`;
   h += envs.length ? `<div class="grid gauto">${envs.map(goalCard).join('')}</div>` : empty('Aucune enveloppe pour l\'instant. <a href="#enveloppes">Créer une enveloppe</a>');
   h += `<div class="card" style="margin-top:14px"><div class="card-head"><div><h2>À mettre de côté pour l'URSSAF, la TVA et l'impôt</h2><p>Calculé à partir de tes encaissements</p></div><a class="btn" href="#mois">Ce mois-ci</a></div><div class="scroll"><table><thead><tr><th>Pour</th><th class="n">${MONTHS[+now.slice(5) - 1]}</th><th class="n">Année ${y}</th></tr></thead><tbody>${[['urssaf', 'URSSAF'], ...(yt.tva ? [['tva', 'TVA']] : []), ['impot', 'Impôt (provision)']].map(([k, l]) => `<tr><td>${l}</td><td class="n">${eur(mt[k])}</td><td class="n">${eur(yt[k])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n">${eur(mt.urssaf + mt.tva + mt.impot)}</td><td class="n">${eur(yt.urssaf + yt.tva + yt.impot)}</td></tr></tfoot></table></div></div>`;
   return h;
@@ -396,8 +477,8 @@ function goalCard(e) {
   const v = envValue(e), g = goalView(e, v, nowMonth()), [label, cls] = STATUS[g.status];
   return `<div class="card"><div class="row spread"><div class="env-head"><span class="emoji" style="background:${e.color}22">${esc(e.emoji)}</span><div><h2>${esc(e.name)}</h2><span class="muted">${ACCOUNTS[e.account]}${e.targetDate ? ` · ${monthLabel(e.targetDate)}` : ''}</span></div></div><span class="badge ${cls}">${label}</span></div>
     <div class="big">${eur0(v)}${e.target ? `<span class="muted" style="font-size:14px;font-weight:500"> / ${eur0(e.target)}</span>` : ''}</div>
-    ${e.target ? bar(g.progress, e.color) : ''}
-    <div class="muted" style="margin-top:8px">${g.status === 'atteint' ? 'Bravo, la cible est atteinte.' : g.needed ? `Il te faut <b class="num" style="color:var(--text)">${eur0(g.needed)}/mois</b> pour y arriver${g.monthsLeft ? ` (${g.monthsLeft} mois)` : ''}. Prévu : ${eur0(e.monthlyPlan)}/mois.` : `Prévu : ${eur0(e.monthlyPlan)}/mois.`}</div></div>`;
+    ${e.target ? `<div class="row spread muted" style="margin-bottom:6px"><span>${Math.round(Math.min(1, g.progress) * 100)} %</span><span>${eur0(Math.max(0, e.target - v))} restants</span></div>${bar(g.progress, e.color)}` : ''}
+    <div class="muted" style="margin-top:10px">${g.status === 'atteint' ? 'Bravo, la cible est atteinte.' : g.needed ? `Il te faut <b class="num" style="color:var(--text)">${eur0(g.needed)}/mois</b> pour y arriver${g.monthsLeft ? ` (${g.monthsLeft} mois)` : ''}. Prévu : ${eur0(e.monthlyPlan)}/mois.` : `Prévu : ${eur0(e.monthlyPlan)}/mois.`}</div></div>`;
 }
 
 VIEWS.enveloppes = () => {
@@ -418,27 +499,27 @@ function envBlock(e) {
 VIEWS.mois = () => {
   const now = nowMonth(), k = ui.mois || now, envs = activeEnvs(), done = db.movements.filter(m => m.ritual === k);
   const list = db.incomes.filter(i => i.date.startsWith(k)), t = sumSplits(list);
-  let h = head('Ce mois-ci', 'Tes encaissements du mois, ce que tu dois, et où tu ranges le reste', `<div class="row"><button class="ghost" data-act="moisPrev" aria-label="Mois précédent">‹</button><b style="min-width:130px;text-align:center">${monthLabel(k).replace(/^./, c => c.toUpperCase())}</b><button class="ghost" data-act="moisNext" aria-label="Mois suivant" ${k >= now ? 'disabled' : ''}>›</button></div>`);
+  let h = head('Ce mois-ci', 'Tes encaissements du mois, ce que tu dois, et où tu ranges le reste', `<div class="stepper" role="group" aria-label="Choisir le mois"><button class="icon-btn" data-act="moisPrev" aria-label="Mois précédent">${ICON.left}</button><b>${monthLabel(k).replace(/^./, c => c.toUpperCase())}</b><button class="icon-btn" data-act="moisNext" aria-label="Mois suivant" ${k >= now ? 'disabled' : ''}>${ICON.right}</button></div>`);
   // 1. Encaissé
-  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>1. Encaissé en ${monthLabel(k)}</h2><p>${list.length ? `${list.length} encaissement${list.length > 1 ? 's' : ''}` : 'Rien de saisi pour ce mois'}</p></div><button ${list.length ? '' : 'class="primary"'} data-act="incomeNewMonth">+ Encaissement</button></div>
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2 class="step-title"><span class="step">1</span>Encaissé en ${monthLabel(k)}</h2><p>${list.length ? `${list.length} encaissement${list.length > 1 ? 's' : ''}` : 'Rien de saisi pour ce mois'}</p></div><button ${list.length ? '' : 'class="primary"'} data-act="incomeNewMonth">+ Encaissement</button></div>
     ${list.map(i => `<div class="list-row"><div>${esc(i.client) || 'Encaissement'}<div class="muted">${frDate(i.date)}</div></div><div class="row"><b class="num">${eur(splitIncome(i).ttc)}</b><button class="ghost" data-act="incomeEdit" data-id="${i.id}">Modifier</button></div></div>`).join('')}</div>`;
   if (!list.length) return h + empty('Ajoute ce que tu as encaissé ce mois-ci : l\'outil calculera ce que tu dois et ce qu\'il te reste à répartir.') + yearSummary(k);
   // 2. Ce que tu dois
-  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>2. Ce que tu dois mettre de côté</h2><p>Sur le compte pro, jusqu'aux déclarations</p></div></div>
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2 class="step-title"><span class="step">2</span>Ce que tu dois mettre de côté</h2><p>Sur le compte pro, jusqu'aux déclarations</p></div></div>
     <div class="list-row"><span>Encaissé TTC</span><b class="num">${eur(t.ttc)}</b></div>
     ${t.tva ? `<div class="list-row"><span>TVA à reverser</span><b class="num">− ${eur(t.tva)}</b></div>` : ''}
     <div class="list-row"><span>URSSAF <span class="muted">(sur ${eur0(t.ht)} HT à déclarer)</span></span><b class="num">− ${eur(t.urssaf)}</b></div>
     <div class="list-row"><span>Impôt sur le revenu <span class="muted">(provision)</span></span><b class="num">− ${eur(t.impot)}</b></div>
-    <div class="list-row"><b>Il te reste</b><b class="num good" style="font-size:20px">${eur(t.net)}</b></div></div>`;
+    <div class="total-row"><b>Il te reste</b><b class="num">${eur(t.net)}</b></div></div>`;
   // 3. Répartition
   if (done.length) {
     const sum = done.reduce((a, m) => a + m.amount, 0), living = t.net - sum;
-    return h + `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>3. Ta répartition de ${monthLabel(k)}</h2><p class="good">✓ Mois validé</p></div></div>${done.map(m => { const e = db.envelopes.find(x => x.id === m.envelopeId); return `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e?.color ?? '#999'}22">${esc(e?.emoji ?? '•')}</span>${esc(e?.name ?? 'Enveloppe supprimée')}</div><b class="num">${eur(m.amount)}</b></div>`; }).join('')}
+    return h + `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2 class="step-title"><span class="step done">3</span>Ta répartition de ${monthLabel(k)}</h2><p class="good">✓ Mois validé</p></div></div>${done.map(m => { const e = db.envelopes.find(x => x.id === m.envelopeId); return `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e?.color ?? '#999'}22">${esc(e?.emoji ?? '•')}</span>${esc(e?.name ?? 'Enveloppe supprimée')}</div><b class="num">${eur(m.amount)}</b></div>`; }).join('')}
       <div class="list-row"><div class="env-head"><span class="emoji" style="background:var(--muted)">🛒</span><div><b>Pour ta vie courante</b><div class="muted">Ce qui te reste pour vivre ce mois-ci</div></div></div><b class="num ${living < 0 ? 'bad' : 'good'}" style="font-size:22px">${eur(living)}</b></div>
       <div class="actions"><button class="danger" data-act="ritualUndo">Annuler la validation</button></div></div>` + peaCard(k, false) + yearSummary(k);
   }
   const rows = envs.map(e => ({ e, ...advisedFor(e, k) })), planned = rows.reduce((a, r) => a + r.amount, 0);
-  h += `<form id="ritual" class="card" data-total="${t.net}"><div class="card-head"><div><h2>3. Où je range mes ${eur0(t.net)}</h2><p>Montants conseillés d'après tes objectifs. Change-les librement.</p></div></div>
+  h += `<form id="ritual" class="card" data-total="${t.net}"><div class="card-head"><div><h2 class="step-title"><span class="step">3</span>Où je range mes ${eur0(t.net)}</h2><p>Montants conseillés d'après tes objectifs. Change-les librement.</p></div></div>
     ${rows.length ? rows.map(({ e, amount, note }) => `<div class="list-row"><div class="env-head"><span class="emoji" style="background:${e.color}22">${esc(e.emoji)}</span><div><b>${esc(e.name)}</b><div class="muted">${note}</div></div></div><input name="env_${e.id}" inputmode="decimal" aria-label="Montant pour ${esc(e.name)}" value="${toInput(amount)}" style="width:130px;text-align:right" data-plan></div>`).join('') : `<div class="list-row"><span class="muted">Aucune enveloppe : <a href="#enveloppes">crée-en une</a>, avec un objectif et une date si tu veux un montant conseillé.</span></div>`}
     <div class="list-row"><div class="env-head"><span class="emoji" style="background:var(--muted)">🛒</span><div><b>Reste pour ta vie courante</b><div class="muted">Ce qui ne va dans aucune enveloppe</div></div></div><b class="num ${t.net - planned < 0 ? 'bad' : ''}" id="living" style="font-size:18px">${eur(t.net - planned)}</b></div>
     ${peaCard(k, true)}
@@ -454,7 +535,7 @@ function peaCard(k, inForm) {
   const inputs = db.peaLines.length
     ? db.peaLines.map(l => `<div class="list-row"><div><b>${esc(l.name)}</b><div class="muted">Valeur au ${frDate(l.updatedAt)} : ${eur(l.currentValue)}</div></div><input name="pea_${l.id}" inputmode="decimal" aria-label="Valeur actuelle de ${esc(l.name)}" value="${toInput(l.currentValue)}" style="width:130px;text-align:right"></div>`).join('')
     : `<div class="list-row"><div><b>Valeur totale de ton PEA</b><div class="muted">Telle qu'affichée dans l'app de ton courtier</div></div><input name="pea_total" inputmode="decimal" aria-label="Valeur totale du PEA" placeholder="0,00" style="width:130px;text-align:right"></div>`;
-  const body = `<div class="card-head" style="margin-top:${inForm ? 18 : 0}px"><div><h2>${inForm ? '4. ' : ''}Valeur de ton PEA aujourd'hui</h2><p>Recopie-la depuis Trade Republic : elle sert à tracer ta courbe.${last ? ` Dernière : ${eur0(last.value)} en ${monthLabel(last.month)}.` : ''}</p></div></div>${inputs}`;
+  const body = `<div class="card-head" style="margin-top:${inForm ? 18 : 0}px"><div><h2 class="step-title">${inForm ? '<span class="step">4</span>' : ''}Valeur de ton PEA aujourd'hui</h2><p>Recopie-la depuis Trade Republic : elle sert à tracer ta courbe.${last ? ` Dernière : ${eur0(last.value)} en ${monthLabel(last.month)}.` : ''}</p></div></div>${inputs}`;
   return inForm ? body : `<form id="peaValue" class="card" style="margin-bottom:14px">${body}<div class="actions"><button class="primary">Enregistrer la valeur</button></div></form>`;
 }
 // Enregistre les valeurs saisies ; renvoie false si un montant est illisible.
@@ -479,7 +560,7 @@ function yearSummary(k) {
   const capRatio = t.ht / s.microCap, tvaRatio = t.ht / s.tvaThreshold, franchise = s.tvaRate === 0;
   const months = MONTHS.map((_, i) => `${y}-${pad(i + 1)}`).filter(m => db.incomes.some(x => x.date.startsWith(m)));
   const stored = m => db.movements.filter(x => x.ritual === m).reduce((a, x) => a + x.amount, 0);
-  let h = `<div class="head" style="margin:48px 0 14px"><div><h1 style="font-size:22px">Synthèse ${y}</h1><p class="sub">Tous tes mois, calculés automatiquement</p></div></div>`;
+  let h = `<div class="section-head big-gap"><div><h2>Synthèse ${y}</h2><p class="sub" style="margin-top:2px">Tous tes mois, calculés automatiquement</p></div></div>`;
   if (!months.length) return h + empty(`Aucun encaissement en ${y}.`);
   if (capRatio >= .9) h += `<div class="banner ${capRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(capRatio * 100)} du plafond micro (${eur0(s.microCap)}).</div>`;
   if (franchise && tvaRatio >= .9) h += `<div class="banner ${tvaRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(tvaRatio * 100)} du seuil majoré de TVA (${eur0(s.tvaThreshold)}).</div>`;
