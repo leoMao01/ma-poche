@@ -71,6 +71,7 @@ h2 { font-size: 16px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .gauto { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.clients { font-size: 12.5px; margin-top: 2px; max-width: 220px; white-space: normal; }
 .stat .label { color: var(--text-2); font-size: 13.5px; font-weight: 500; }
 .stat .value { font-size: 30px; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
 .stat .hint { color: var(--text-2); font-size: 13px; margin-top: 2px; }
@@ -496,6 +497,7 @@ function envBlock(e) {
     ${open ? `<div class="scroll" style="margin-top:12px">${moves.length ? `<table><thead><tr><th>Date</th><th>Type</th><th class="n">Montant</th><th>Note</th><th></th></tr></thead><tbody>${moves.map(m => `<tr><td>${frDate(m.date)}</td><td>${MOVE_TYPES[m.type]}</td><td class="n ${m.type === 'retrait' ? 'bad' : ''}">${m.type === 'retrait' ? '−' : '+'} ${eur(m.amount)}</td><td>${esc(m.note)}</td><td class="n"><button class="ghost" data-act="moveEdit" data-id="${m.id}">Modifier</button></td></tr>`).join('')}</tbody></table>` : empty('Aucun mouvement.')}</div>` : ''}</div>`;
 }
 
+const clientsOf = m => { const names = [...new Set(db.incomes.filter(i => i.date.startsWith(m)).map(i => i.client).filter(Boolean))]; return names.length ? `<div class="muted clients">${esc(names.join(', '))}</div>` : ''; };
 VIEWS.mois = () => {
   const now = nowMonth(), k = ui.mois || now, envs = activeEnvs(), done = db.movements.filter(m => m.ritual === k);
   const list = db.incomes.filter(i => i.date.startsWith(k)), t = sumSplits(list);
@@ -569,7 +571,7 @@ function yearSummary(k) {
   const doneMonths = months.filter(m => stored(m) > 0), totalStored = doneMonths.reduce((a, m) => a + stored(m), 0);
   const netOf = m => sumSplits(db.incomes.filter(i => i.date.startsWith(m))).net;
   const row = (label, x, m) => `<td class="n">${eur(x.ttc)}</td>${t.tva ? `<td class="n hide-sm">${eur(x.tva)}</td>` : ''}<td class="n hide-sm">${eur(x.urssaf)}</td><td class="n hide-sm">${eur(x.impot)}</td><td class="n"><b>${eur(x.net)}</b></td><td class="n hide-sm">${m === null ? eur(totalStored) : stored(m) ? eur(stored(m)) : '<span class="muted">À faire</span>'}</td><td class="n">${m === null ? eur(doneMonths.reduce((a, mm) => a + netOf(mm) - stored(mm), 0)) : stored(m) ? eur(x.net - stored(m)) : '<span class="muted">–</span>'}</td>`;
-  h += `<div class="card"><div class="card-head"><div><h2>Mois par mois</h2><p>Clique sur un mois pour l'ouvrir en haut de la page</p></div></div><div class="scroll"><table><thead><tr><th>Mois</th><th class="n">Encaissé TTC</th>${t.tva ? '<th class="n hide-sm">TVA</th>' : ''}<th class="n hide-sm">URSSAF</th><th class="n hide-sm">Impôt</th><th class="n">Il te reste</th><th class="n hide-sm">Rangé</th><th class="n">Vie courante</th></tr></thead><tbody>${months.map(m => `<tr class="pick ${m === k ? 'sel' : ''}" data-act="pickMonth" data-v="${m}" tabindex="0"><td>${MONTHS[+m.slice(5) - 1].replace(/^./, c => c.toUpperCase())}</td>${row('', sumSplits(db.incomes.filter(i => i.date.startsWith(m))), m)}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${row('', t, null)}</tr></tfoot></table></div></div>`;
+  h += `<div class="card"><div class="card-head"><div><h2>Mois par mois</h2><p>Clique sur un mois pour l'ouvrir en haut de la page</p></div></div><div class="scroll"><table><thead><tr><th>Mois</th><th class="n">Encaissé TTC</th>${t.tva ? '<th class="n hide-sm">TVA</th>' : ''}<th class="n hide-sm">URSSAF</th><th class="n hide-sm">Impôt</th><th class="n">Il te reste</th><th class="n hide-sm">Rangé</th><th class="n">Vie courante</th></tr></thead><tbody>${months.map(m => `<tr class="pick ${m === k ? 'sel' : ''}" data-act="pickMonth" data-v="${m}" tabindex="0"><td>${MONTHS[+m.slice(5) - 1].replace(/^./, c => c.toUpperCase())}${clientsOf(m)}</td>${row('', sumSplits(db.incomes.filter(i => i.date.startsWith(m))), m)}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${row('', t, null)}</tr></tfoot></table></div></div>`;
   // Historique de la répartition : ce que chaque enveloppe a reçu, mois par mois, et ce qui est resté pour vivre.
   if (doneMonths.length) {
     const envIds = [...new Set(db.movements.filter(x => doneMonths.includes(x.ritual)).map(x => x.envelopeId))], envs = envIds.map(id => db.envelopes.find(e => e.id === id) || { id, name: 'Supprimée', emoji: '•' });
