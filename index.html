@@ -139,6 +139,14 @@ button svg, .btn svg { flex: none; }
 .step { width: 26px; height: 26px; border-radius: 9px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
 .step.done { background: var(--good); }
 .total-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 0 0; padding: 16px 20px; border-radius: 14px; background: var(--good-bg); color: var(--good); font-size: 16px; }
+.facture { border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px 20px; margin-top: 16px; }
+.facture-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.facture-head h3 { margin: 0; font-size: 16px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.facture-head + .list-row { border-top: 0; }
+.month-total { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 20px; color: var(--text-2); font-size: 14px; }
+.month-total b { color: var(--text); margin-right: auto; }
+.list-row input { flex: none; }
+@media (max-width: 760px) { .facture { padding: 16px; } .month-total { flex-direction: column; } }
 .total-row .num { font-size: 24px; font-weight: 750; letter-spacing: -.02em; }
 a.card { color: inherit; text-decoration: none; display: block; }
 .stat.hero { background: var(--chrome); color: #fff; position: relative; overflow: hidden; }
@@ -498,21 +506,26 @@ function envBlock(e) {
 }
 
 const clientsOf = m => { const names = [...new Set(db.incomes.filter(i => i.date.startsWith(m)).map(i => i.client).filter(Boolean))]; return names.length ? `<div class="muted clients">${esc(names.join(', '))}</div>` : ''; };
+// Du TTC à ce qu'il reste : les lignes d'une facture (ou du mois s'il n'y en a qu'une).
+const dueRows = (t, one) => `<div class="list-row"><span>Encaissé TTC</span><b class="num">${eur(t.ttc)}</b></div>
+    ${t.tva ? `<div class="list-row"><span>TVA à reverser</span><b class="num">− ${eur(t.tva)}</b></div>` : ''}
+    <div class="list-row"><span>URSSAF <span class="muted">(sur ${eur0(t.ht)} HT à déclarer)</span></span><b class="num">− ${eur(t.urssaf)}</b></div>
+    <div class="list-row"><span>Impôt sur le revenu <span class="muted">(provision)</span></span><b class="num">− ${eur(t.impot)}</b></div>
+    ${one ? `<div class="list-row"><b>À mettre de côté</b><b class="num">${eur(t.ttc - t.net)}</b></div>` : ''}
+    <div class="total-row"><b>Il te reste</b><b class="num">${eur(t.net)}</b></div>`;
 VIEWS.mois = () => {
   const now = nowMonth(), k = ui.mois || now, envs = activeEnvs(), done = db.movements.filter(m => m.ritual === k);
-  const list = db.incomes.filter(i => i.date.startsWith(k)), t = sumSplits(list);
+  const list = db.incomes.filter(i => i.date.startsWith(k)).reverse().sort((a, b) => b.date.localeCompare(a.date)), t = sumSplits(list);
   let h = head('Ce mois-ci', 'Tes encaissements du mois, ce que tu dois, et où tu ranges le reste', `<div class="stepper" role="group" aria-label="Choisir le mois"><button class="icon-btn" data-act="moisPrev" aria-label="Mois précédent">${ICON.left}</button><b>${monthLabel(k).replace(/^./, c => c.toUpperCase())}</b><button class="icon-btn" data-act="moisNext" aria-label="Mois suivant" ${k >= now ? 'disabled' : ''}>${ICON.right}</button></div>`);
   // 1. Encaissé
   h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2 class="step-title"><span class="step">1</span>Encaissé en ${monthLabel(k)}</h2><p>${list.length ? `${list.length} encaissement${list.length > 1 ? 's' : ''}` : 'Rien de saisi pour ce mois'}</p></div><button ${list.length ? '' : 'class="primary"'} data-act="incomeNewMonth">+ Encaissement</button></div>
     ${list.map(i => `<div class="list-row"><div>${esc(i.client) || 'Encaissement'}<div class="muted">${frDate(i.date)}</div></div><div class="row"><b class="num">${eur(splitIncome(i).ttc)}</b><button class="ghost" data-act="incomeEdit" data-id="${i.id}">Modifier</button></div></div>`).join('')}</div>`;
   if (!list.length) return h + empty('Ajoute ce que tu as encaissé ce mois-ci : l\'outil calculera ce que tu dois et ce qu\'il te reste à répartir.') + yearSummary(k);
   // 2. Ce que tu dois
-  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2 class="step-title"><span class="step">2</span>Ce que tu dois mettre de côté</h2><p>Sur le compte pro, jusqu'aux déclarations</p></div></div>
-    <div class="list-row"><span>Encaissé TTC</span><b class="num">${eur(t.ttc)}</b></div>
-    ${t.tva ? `<div class="list-row"><span>TVA à reverser</span><b class="num">− ${eur(t.tva)}</b></div>` : ''}
-    <div class="list-row"><span>URSSAF <span class="muted">(sur ${eur0(t.ht)} HT à déclarer)</span></span><b class="num">− ${eur(t.urssaf)}</b></div>
-    <div class="list-row"><span>Impôt sur le revenu <span class="muted">(provision)</span></span><b class="num">− ${eur(t.impot)}</b></div>
-    <div class="total-row"><b>Il te reste</b><b class="num">${eur(t.net)}</b></div></div>`;
+  // Une seule facture : le détail direct. Plusieurs : un bloc par facture, puis le total du mois en rappel.
+  const many = list.length > 1;
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2 class="step-title"><span class="step">2</span>Ce que tu dois mettre de côté</h2><p>${many ? 'Facture par facture, sur' : 'Sur'} le compte pro, jusqu'aux déclarations</p></div></div>
+    ${many ? list.map(i => `<section class="facture"><div class="facture-head"><h3>${esc(i.client) || 'Encaissement'}</h3><span class="muted">${frDate(i.date)}</span></div>${dueRows(splitIncome(i), true)}</section>`).join('') + `<div class="month-total"><b>Total du mois</b><span>${eur(t.ttc - t.net)} à mettre de côté</span><span>${eur(t.net)} pour toi</span></div>` : dueRows(t, false)}</div>`;
   // 3. Répartition
   if (done.length) {
     const sum = done.reduce((a, m) => a + m.amount, 0), living = t.net - sum;
