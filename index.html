@@ -146,8 +146,13 @@ button svg, .btn svg { flex: none; }
 .month-total { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 20px; color: var(--text-2); font-size: 14px; }
 .month-total b { color: var(--text); margin-right: auto; }
 .list-row input { flex: none; }
-@media (max-width: 760px) { .facture { padding: 16px; } .month-total { flex-direction: column; } }
+
+.total-row small { display: block; margin-top: 3px; font-size: 13px; font-weight: 450; }
+.total-row.owed { background: var(--warn-bg); color: var(--warn); }
+.total-row.owed + .total-row { margin-top: 10px; }
+.total-row .num { white-space: nowrap; }
 .total-row .num { font-size: 24px; font-weight: 750; letter-spacing: -.02em; }
+@media (max-width: 760px) { .facture { padding: 16px; } .month-total { flex-direction: column; } .total-row { flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; } }
 a.card { color: inherit; text-decoration: none; display: block; }
 .stat.hero { background: var(--chrome); color: #fff; position: relative; overflow: hidden; }
 .stat.hero .label, .stat.hero .hint { color: rgba(255,255,255,.78); }
@@ -470,16 +475,16 @@ VIEWS.dashboard = () => {
   let h = head('Tableau de bord', monthLabel(now).replace(/^./, c => c.toUpperCase()), `<button class="primary" data-act="incomeQuick">${ICON.plus}Encaissement</button>`);
   if (db.envelopes.length || db.incomes.length) {
     const validated = db.movements.some(m => m.ritual === now), late = envs.filter(e => goalView(e, envValue(e), now).status === 'retard').length;
-    h += `<div class="summary">${new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir'}, en ${MONTHS[+now.slice(5) - 1]} tu as <span class="chip accent">💶 ${eur0(mt.net)} pour toi</span>${mt.ttc ? (validated ? '<span class="chip good">✓ mois rangé</span>' : '<a href="#mois" class="chip">🗂️ à ranger</a>') : '<a href="#mois" class="chip">➕ rien encaissé</a>'}${late ? `<span class="chip warn">⚠ ${late} objectif${late > 1 ? 's' : ''} en retard</span>` : ''} et <span class="chip blue">🏦 ${eur0(yt.urssaf + yt.tva + yt.impot)} à mettre de côté</span></div>`;
+    h += `<div class="summary">${new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir'}, en ${MONTHS[+now.slice(5) - 1]} tu as <span class="chip accent">💶 ${eur0(mt.net)} à toi</span>${mt.ttc ? (validated ? '<span class="chip good">✓ mois rangé</span>' : '<a href="#mois" class="chip">🗂️ à ranger</a>') : '<a href="#mois" class="chip">➕ rien encaissé</a>'}${late ? `<span class="chip warn">⚠ ${late} objectif${late > 1 ? 's' : ''} en retard</span>` : ''} et <span class="chip blue">🏦 ${eur0(yt.urssaf + yt.tva + yt.impot)} à reverser sur ${y}</span></div>`;
   }
   if (!db.envelopes.length && !db.incomes.length) h += `<div class="banner">Bienvenue ! Crée tes enveloppes, ajoute un encaissement, ou essaie avec des données d'exemple. <button class="ghost" data-act="demoOn">Voir la démo</button>${store.get(KEYS.legacy) && !demo ? ` <button class="ghost" data-act="importLegacy">Importer l'ancien outil</button>` : ''}</div>`;
-  h += `<div class="grid g3"><a class="card stat hero" href="#mois"><div class="label">Il te reste en ${MONTHS[+now.slice(5) - 1]}</div><div class="value">${eur0(mt.net)}</div><div class="hint">${mt.ttc ? `sur ${eur0(mt.ttc)} encaissés · <u>répartir</u>` : 'Ajoute ton premier encaissement du mois'}</div></a>
+  h += `<div class="grid g3"><a class="card stat hero" href="#mois"><div class="label">À toi en ${MONTHS[+now.slice(5) - 1]}</div><div class="value">${eur0(mt.net)}</div><div class="hint">${mt.ttc ? `sur ${eur0(mt.ttc)} encaissés · <u>répartir</u>` : 'Ajoute ton premier encaissement du mois'}</div></a>
     ${stat('Épargne totale', eur0(total), prev === null ? 'Somme de tes enveloppes' : `<span class="${total - prev >= 0 ? 'good' : 'bad'}">${total - prev >= 0 ? '+' : '−'} ${eur0(Math.abs(total - prev))}</span> depuis le mois dernier`)}
-    ${stat(`À mettre de côté en ${y}`, eur0(yt.urssaf + yt.tva + yt.impot), 'URSSAF, TVA et impôt')}</div>`;
+    ${stat(`À reverser sur ${y}`, eur0(yt.urssaf + yt.tva + yt.impot), 'URSSAF, TVA et impôt')}</div>`;
   h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Évolution de l'épargne</h2><p>Fin de chaque mois${adj ? ', valeur actuelle du PEA pour le dernier point' : ''}</p></div></div>${hist.length > 1 ? lineChart([{ name: 'Épargne', color: '#6366f1', values: hist.map(p => p.total) }], hist.map(p => MONTHS_S[+p.month.slice(5) - 1] + (p.month.endsWith('-01') ? ' ' + p.month.slice(2, 4) : '')), { area: true }) : empty('La courbe apparaîtra après deux mois de mouvements.')}</div>`;
   h += `<div class="section-head"><h2>Objectifs</h2><a class="btn" href="#enveloppes">Gérer</a></div>`;
   h += envs.length ? `<div class="grid gauto">${envs.map(goalCard).join('')}</div>` : empty('Aucune enveloppe pour l\'instant. <a href="#enveloppes">Créer une enveloppe</a>');
-  h += `<div class="card" style="margin-top:14px"><div class="card-head"><div><h2>À mettre de côté pour l'URSSAF, la TVA et l'impôt</h2><p>Calculé à partir de tes encaissements</p></div><a class="btn" href="#mois">Ce mois-ci</a></div><div class="scroll"><table><thead><tr><th>Pour</th><th class="n">${MONTHS[+now.slice(5) - 1]}</th><th class="n">Année ${y}</th></tr></thead><tbody>${[['urssaf', 'URSSAF'], ...(yt.tva ? [['tva', 'TVA']] : []), ['impot', 'Impôt (provision)']].map(([k, l]) => `<tr><td>${l}</td><td class="n">${eur(mt[k])}</td><td class="n">${eur(yt[k])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n">${eur(mt.urssaf + mt.tva + mt.impot)}</td><td class="n">${eur(yt.urssaf + yt.tva + yt.impot)}</td></tr></tfoot></table></div></div>`;
+  h += `<div class="card" style="margin-top:14px"><div class="card-head"><div><h2>À reverser : URSSAF, TVA et impôt</h2><p>Cet argent n'est pas à toi. Calculé à partir de tes encaissements.</p></div><a class="btn" href="#mois">Ce mois-ci</a></div><div class="scroll"><table><thead><tr><th>Pour</th><th class="n">${MONTHS[+now.slice(5) - 1]}</th><th class="n">Année ${y}</th></tr></thead><tbody>${[['urssaf', 'URSSAF'], ...(yt.tva ? [['tva', 'TVA']] : []), ['impot', 'Impôt (estimation)']].map(([k, l]) => `<tr><td>${l}</td><td class="n">${eur(mt[k])}</td><td class="n">${eur(yt[k])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n">${eur(mt.urssaf + mt.tva + mt.impot)}</td><td class="n">${eur(yt.urssaf + yt.tva + yt.impot)}</td></tr></tfoot></table></div></div>`;
   return h;
 };
 function goalCard(e) {
@@ -507,12 +512,12 @@ function envBlock(e) {
 
 const clientsOf = m => { const names = [...new Set(db.incomes.filter(i => i.date.startsWith(m)).map(i => i.client).filter(Boolean))]; return names.length ? `<div class="muted clients">${esc(names.join(', '))}</div>` : ''; };
 // Du TTC à ce qu'il reste : les lignes d'une facture (ou du mois s'il n'y en a qu'une).
-const dueRows = (t, one) => `<div class="list-row"><span>Encaissé TTC</span><b class="num">${eur(t.ttc)}</b></div>
-    ${t.tva ? `<div class="list-row"><span>TVA à reverser</span><b class="num">− ${eur(t.tva)}</b></div>` : ''}
+const dueRows = t => `<div class="list-row"><span>Encaissé TTC</span><b class="num">${eur(t.ttc)}</b></div>
+    ${t.tva ? `<div class="list-row"><span>TVA</span><b class="num">− ${eur(t.tva)}</b></div>` : ''}
     <div class="list-row"><span>URSSAF <span class="muted">(sur ${eur0(t.ht)} HT à déclarer)</span></span><b class="num">− ${eur(t.urssaf)}</b></div>
-    <div class="list-row"><span>Impôt sur le revenu <span class="muted">(provision)</span></span><b class="num">− ${eur(t.impot)}</b></div>
-    ${one ? `<div class="list-row"><b>À mettre de côté</b><b class="num">${eur(t.ttc - t.net)}</b></div>` : ''}
-    <div class="total-row"><b>Il te reste</b><b class="num">${eur(t.net)}</b></div>`;
+    <div class="list-row"><span>Impôt sur le revenu <span class="muted">(estimation)</span></span><b class="num">− ${eur(t.impot)}</b></div>
+    <div class="total-row owed"><div><b>À reverser</b><small>TVA, URSSAF et impôt : cet argent n'est pas à toi</small></div><b class="num">− ${eur(t.ttc - t.net)}</b></div>
+    <div class="total-row"><div><b>À toi</b><small>Pour tes enveloppes et ta vie courante</small></div><b class="num">${eur(t.net)}</b></div>`;
 VIEWS.mois = () => {
   const now = nowMonth(), k = ui.mois || now, envs = activeEnvs(), done = db.movements.filter(m => m.ritual === k);
   const list = db.incomes.filter(i => i.date.startsWith(k)).reverse().sort((a, b) => b.date.localeCompare(a.date)), t = sumSplits(list);
@@ -520,12 +525,12 @@ VIEWS.mois = () => {
   // 1. Encaissé
   h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2 class="step-title"><span class="step">1</span>Encaissé en ${monthLabel(k)}</h2><p>${list.length ? `${list.length} encaissement${list.length > 1 ? 's' : ''}` : 'Rien de saisi pour ce mois'}</p></div><button ${list.length ? '' : 'class="primary"'} data-act="incomeNewMonth">+ Encaissement</button></div>
     ${list.map(i => `<div class="list-row"><div>${esc(i.client) || 'Encaissement'}<div class="muted">${frDate(i.date)}</div></div><div class="row"><b class="num">${eur(splitIncome(i).ttc)}</b><button class="ghost" data-act="incomeEdit" data-id="${i.id}">Modifier</button></div></div>`).join('')}</div>`;
-  if (!list.length) return h + empty('Ajoute ce que tu as encaissé ce mois-ci : l\'outil calculera ce que tu dois et ce qu\'il te reste à répartir.') + yearSummary(k);
+  if (!list.length) return h + empty('Ajoute ce que tu as encaissé ce mois-ci : l\'outil calculera ce que tu dois reverser et ce qui est à toi.') + yearSummary(k);
   // 2. Ce que tu dois
   // Une seule facture : le détail direct. Plusieurs : un bloc par facture, puis le total du mois en rappel.
   const many = list.length > 1;
-  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2 class="step-title"><span class="step">2</span>Ce que tu dois mettre de côté</h2><p>${many ? 'Facture par facture, sur' : 'Sur'} le compte pro, jusqu'aux déclarations</p></div></div>
-    ${many ? list.map(i => `<section class="facture"><div class="facture-head"><h3>${esc(i.client) || 'Encaissement'}</h3><span class="muted">${frDate(i.date)}</span></div>${dueRows(splitIncome(i), true)}</section>`).join('') + `<div class="month-total"><b>Total du mois</b><span>${eur(t.ttc - t.net)} à mettre de côté</span><span>${eur(t.net)} pour toi</span></div>` : dueRows(t, false)}</div>`;
+  h += `<div class="card" style="margin-bottom:14px"><div class="card-head"><div><h2 class="step-title"><span class="step">2</span>Ce que tu dois, et ce qui est à toi</h2><p>${many ? 'Facture par facture. ' : ''}Garde la part à reverser sur ton compte pro jusqu'aux déclarations.</p></div></div>
+    ${many ? list.map(i => `<section class="facture"><div class="facture-head"><h3>${esc(i.client) || 'Encaissement'}</h3><span class="muted">${frDate(i.date)}</span></div>${dueRows(splitIncome(i))}</section>`).join('') + `<div class="month-total"><b>Total du mois</b><span>${eur(t.ttc - t.net)} à reverser</span><span>${eur(t.net)} à toi</span></div>` : dueRows(t)}</div>`;
   // 3. Répartition
   if (done.length) {
     const sum = done.reduce((a, m) => a + m.amount, 0), living = t.net - sum;
@@ -579,12 +584,12 @@ function yearSummary(k) {
   if (!months.length) return h + empty(`Aucun encaissement en ${y}.`);
   if (capRatio >= .9) h += `<div class="banner ${capRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(capRatio * 100)} du plafond micro (${eur0(s.microCap)}).</div>`;
   if (franchise && tvaRatio >= .9) h += `<div class="banner ${tvaRatio >= 1 ? 'bad' : 'warn'}">CA à ${pct(tvaRatio * 100)} du seuil majoré de TVA (${eur0(s.tvaThreshold)}).</div>`;
-  h += `<div class="grid g3">${stat(`CA HT ${y}`, eur0(t.ht), `${pct(capRatio * 100)} du plafond micro (${eur0(s.microCap)})`)}${stat('Mis de côté', eur0(t.urssaf + t.tva + t.impot), `URSSAF ${eur0(t.urssaf)}${t.tva ? ` · TVA ${eur0(t.tva)}` : ''} · impôt ${eur0(t.impot)}`)}${stat('Il t\'est resté', eur0(t.net), `dont ${eur0(months.reduce((a, m) => a + stored(m), 0))} rangés dans tes enveloppes`)}</div>`;
+  h += `<div class="grid g3">${stat(`CA HT ${y}`, eur0(t.ht), `${pct(capRatio * 100)} du plafond micro (${eur0(s.microCap)})`)}${stat('À reverser', eur0(t.urssaf + t.tva + t.impot), `URSSAF ${eur0(t.urssaf)}${t.tva ? ` · TVA ${eur0(t.tva)}` : ''} · impôt ${eur0(t.impot)}`)}${stat('À toi', eur0(t.net), `dont ${eur0(months.reduce((a, m) => a + stored(m), 0))} rangés dans tes enveloppes`)}</div>`;
   h += `<div class="card" style="margin-bottom:14px"><div class="row spread muted"><span>Plafond micro BNC</span><span class="num">${eur0(t.ht)} / ${eur0(s.microCap)}</span></div>${bar(capRatio, capRatio >= 1 ? 'var(--bad)' : capRatio >= .9 ? 'var(--warn)' : 'var(--accent)')}${franchise ? `<div class="row spread muted" style="margin-top:12px"><span>Seuil majoré de TVA</span><span class="num">${eur0(t.ht)} / ${eur0(s.tvaThreshold)}</span></div>${bar(tvaRatio, tvaRatio >= 1 ? 'var(--bad)' : tvaRatio >= .9 ? 'var(--warn)' : 'var(--accent)')}` : ''}</div>`;
   const doneMonths = months.filter(m => stored(m) > 0), totalStored = doneMonths.reduce((a, m) => a + stored(m), 0);
   const netOf = m => sumSplits(db.incomes.filter(i => i.date.startsWith(m))).net;
   const row = (label, x, m) => `<td class="n">${eur(x.ttc)}</td>${t.tva ? `<td class="n hide-sm">${eur(x.tva)}</td>` : ''}<td class="n hide-sm">${eur(x.urssaf)}</td><td class="n hide-sm">${eur(x.impot)}</td><td class="n"><b>${eur(x.net)}</b></td><td class="n hide-sm">${m === null ? eur(totalStored) : stored(m) ? eur(stored(m)) : '<span class="muted">À faire</span>'}</td><td class="n">${m === null ? eur(doneMonths.reduce((a, mm) => a + netOf(mm) - stored(mm), 0)) : stored(m) ? eur(x.net - stored(m)) : '<span class="muted">–</span>'}</td>`;
-  h += `<div class="card"><div class="card-head"><div><h2>Mois par mois</h2><p>Clique sur un mois pour l'ouvrir en haut de la page</p></div></div><div class="scroll"><table><thead><tr><th>Mois</th><th class="n">Encaissé TTC</th>${t.tva ? '<th class="n hide-sm">TVA</th>' : ''}<th class="n hide-sm">URSSAF</th><th class="n hide-sm">Impôt</th><th class="n">Il te reste</th><th class="n hide-sm">Rangé</th><th class="n">Vie courante</th></tr></thead><tbody>${months.map(m => `<tr class="pick ${m === k ? 'sel' : ''}" data-act="pickMonth" data-v="${m}" tabindex="0"><td>${MONTHS[+m.slice(5) - 1].replace(/^./, c => c.toUpperCase())}${clientsOf(m)}</td>${row('', sumSplits(db.incomes.filter(i => i.date.startsWith(m))), m)}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${row('', t, null)}</tr></tfoot></table></div></div>`;
+  h += `<div class="card"><div class="card-head"><div><h2>Mois par mois</h2><p>Clique sur un mois pour l'ouvrir en haut de la page</p></div></div><div class="scroll"><table><thead><tr><th>Mois</th><th class="n">Encaissé TTC</th>${t.tva ? '<th class="n hide-sm">TVA</th>' : ''}<th class="n hide-sm">URSSAF</th><th class="n hide-sm">Impôt</th><th class="n">À toi</th><th class="n hide-sm">Rangé</th><th class="n">Vie courante</th></tr></thead><tbody>${months.map(m => `<tr class="pick ${m === k ? 'sel' : ''}" data-act="pickMonth" data-v="${m}" tabindex="0"><td>${MONTHS[+m.slice(5) - 1].replace(/^./, c => c.toUpperCase())}${clientsOf(m)}</td>${row('', sumSplits(db.incomes.filter(i => i.date.startsWith(m))), m)}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${row('', t, null)}</tr></tfoot></table></div></div>`;
   // Historique de la répartition : ce que chaque enveloppe a reçu, mois par mois, et ce qui est resté pour vivre.
   if (doneMonths.length) {
     const envIds = [...new Set(db.movements.filter(x => doneMonths.includes(x.ritual)).map(x => x.envelopeId))], envs = envIds.map(id => db.envelopes.find(e => e.id === id) || { id, name: 'Supprimée', emoji: '•' });
